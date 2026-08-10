@@ -4,6 +4,7 @@ import { useOpenVisit } from './useVisits'
 import { useDoctors } from '@/features/appointments/useAppointments'
 import { getPatients } from '@/features/patients/patientsApi'
 import { SPECIALTIES } from '@/shared/constants/specialties'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 function todayISO() {
   return new Date().toISOString().split('T')[0]
@@ -84,9 +85,7 @@ export function NewVisitPage() {
     }
   }
 
-  const inputClass = 'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
   const lockedClass = 'bg-gray-100 dark:bg-gray-700 cursor-not-allowed'
-  const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
   return (
     <div className="max-w-lg space-y-6">

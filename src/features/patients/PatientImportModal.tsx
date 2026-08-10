@@ -53,7 +53,8 @@ async function importPatient(row: Record<string, string>) {
     middleName: null,
     dateOfBirth: row.dateOfBirth,
     gender:     row.gender,
-    nationalId: row.nationalId,
+    identifierType: 'NationalId',
+    identifierValue: row.nationalId,
     occupation: null,
     contacts: [{
       type:        'Mobile',

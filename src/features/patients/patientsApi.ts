@@ -4,7 +4,8 @@ import type { PatientFormValues } from './patientSchema'
 export interface Patient {
   id: string
   fullName: string
-  nationalId: string
+  identifierType: string
+  identifierValue: string | null
   dateOfBirth: string
   gender: string
   status: string
@@ -33,7 +34,8 @@ export interface CreatePatientRequest {
   middleName: string | null
   dateOfBirth: string
   gender: string
-  nationalId: string
+  identifierType: string
+  identifierValue: string | null
   occupation: string | null
   contacts: Array<{
     type: string
@@ -80,7 +82,8 @@ export interface PatientDetail {
   firstName: string
   lastName: string
   middleName: string | null
-  nationalId: string
+  identifierType: string
+  identifierValue: string | null
   dateOfBirth: string
   gender: string
   status: string
@@ -124,7 +127,8 @@ export function toCreatePatientRequest(values: PatientFormValues): CreatePatient
     middleName: values.middleName || null,
     dateOfBirth: values.dateOfBirth,
     gender: values.gender,
-    nationalId: values.nationalId,
+    identifierType: values.identifierType,
+    identifierValue: values.identifierType === 'Pending' ? null : values.identifierValue || null,
     occupation: values.occupation || null,
     contacts: [
       {
@@ -166,7 +170,8 @@ export interface QuickRegisterRequest {
   lastName: string
   dateOfBirth: string
   gender: string
-  nationalId: string
+  identifierType: string
+  identifierValue: string | null
   phoneNumber: string
 }
 
@@ -179,7 +184,8 @@ export async function quickRegisterPatient(req: QuickRegisterRequest): Promise<{
       middleName: null,
       dateOfBirth: req.dateOfBirth,
       gender: req.gender,
-      nationalId: req.nationalId,
+      identifierType: req.identifierType,
+      identifierValue: req.identifierType === 'Pending' ? null : req.identifierValue,
       occupation: null,
       contacts: [{ type: 'Mobile', phoneNumber: req.phoneNumber, email: null, isPrimary: true }],
       addresses: [],
@@ -205,6 +211,8 @@ export interface UpdatePatientRequest {
   firstName: string
   lastName: string
   middleName: string | null
+  identifierType: string
+  identifierValue: string | null
   notes: string | null
   occupation: string | null
   medicalAidId: string | null

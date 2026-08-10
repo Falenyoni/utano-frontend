@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useAppointments, useCancelAppointment, useCheckInAppointment, useRescheduleAppointment, useReassignAppointment, useDoctors } from './useAppointments'
 import { ImportAppointmentsModal } from './ImportAppointmentsModal'
 import { DayGridView } from './DayGridView'
 import { type AppointmentSummary } from './appointmentsApi'
 import { useFeatures } from '@/shared/lib/features/FeaturesContext'
+import { inputClass } from '@/shared/constants/formStyles'
+import { WalkInModal } from './WalkInModal'
+import { NewAppointmentModal } from './NewAppointmentModal'
 
 const STATUS_COLORS: Record<string, string> = {
   Scheduled:  'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
@@ -48,6 +51,11 @@ export function AppointmentsPage() {
   }
 
   const [showImport, setShowImport] = useState(false)
+  const [showWalkIn, setShowWalkIn] = useState(false)
+  const [newAppointmentState, setNewAppointmentState] = useState<{
+    doctorId?: string; doctorName?: string
+    date?: string; startTime?: string; endTime?: string
+  } | null>(null)
   const [cancelId, setCancelId] = useState<string | null>(null)
   const [cancelReason, setCancelReason] = useState('')
 
@@ -112,14 +120,15 @@ export function AppointmentsPage() {
     )
   }
 
-  const inputClass =
-    'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
-
   const appointments = data?.data ?? []
 
   return (
     <div className="space-y-6">
       {showImport && <ImportAppointmentsModal onClose={() => setShowImport(false)} />}
+      {showWalkIn && <WalkInModal onClose={() => setShowWalkIn(false)} />}
+      {newAppointmentState !== null && (
+        <NewAppointmentModal prefill={newAppointmentState} onClose={() => setNewAppointmentState(null)} />
+      )}
 
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -134,14 +143,14 @@ export function AppointmentsPage() {
             className="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800">
             ↑ Import CSV
           </button>
-          <Link to="/appointments/walk-in"
+          <button onClick={() => setShowWalkIn(true)}
             className="inline-block border border-blue-600 text-blue-600 dark:text-blue-400 rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-50 dark:hover:bg-blue-950">
             + Walk-in
-          </Link>
-          <Link to="/appointments/new"
+          </button>
+          <button onClick={() => setNewAppointmentState({})}
             className="inline-block bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700">
             + Book Appointment
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -233,9 +242,7 @@ export function AppointmentsPage() {
             if (ACTIVE_STATUSES.includes(appt.status)) openReschedule(appt)
           }}
           onSlotClick={(doctorId, doctorName, slotDate, startTime, endTime) => {
-            navigate('/appointments/new', {
-              state: { doctorId, doctorName, date: slotDate, startTime, endTime },
-            })
+            setNewAppointmentState({ doctorId, doctorName, date: slotDate, startTime, endTime })
           }}
         />
       )}

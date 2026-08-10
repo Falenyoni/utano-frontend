@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router'
+import { useState } from 'react'
 import { useAppointments } from './useAppointments'
-import { Link } from 'react-router'
 import { useFeatures } from '@/shared/lib/features/FeaturesContext'
+import { WalkInModal } from './WalkInModal'
 
 function todayISO() {
   return new Date().toISOString().split('T')[0]
@@ -31,6 +32,7 @@ export function WaitingRoomPage() {
   const { hasFeature } = useFeatures()
   const canOpenVisit = hasFeature('clinical_notes')
   const today = todayISO()
+  const [showWalkIn, setShowWalkIn] = useState(false)
 
   const { data: waiting, isLoading } = useAppointments({ date: today, status: 'CheckedIn', pageSize: 100 })
   const { data: inProgress } = useAppointments({ date: today, status: 'InProgress', pageSize: 100 })
@@ -48,6 +50,8 @@ export function WaitingRoomPage() {
 
   return (
     <div className="space-y-6">
+      {showWalkIn && <WalkInModal onClose={() => setShowWalkIn(false)} />}
+
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Waiting Room</h2>
@@ -58,12 +62,12 @@ export function WaitingRoomPage() {
             {waitingCount === 0 && inProgressCount === 0 && <span>No patients currently</span>}
           </p>
         </div>
-        <Link
-          to="/appointments/walk-in"
+        <button
+          onClick={() => setShowWalkIn(true)}
           className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700"
         >
           + Register Walk-in
-        </Link>
+        </button>
       </div>
 
       {isLoading && <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>}

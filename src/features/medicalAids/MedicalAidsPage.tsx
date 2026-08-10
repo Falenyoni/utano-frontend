@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { useMedicalAids, useAddMedicalAid, useToggleMedicalAid, useUpdateMedicalAid } from './useMedicalAids'
 import type { MedicalAid } from './medicalAidsApi'
-
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 function AddSchemeModal({ onClose }: { onClose: () => void }) {
   const addMutation = useAddMedicalAid()

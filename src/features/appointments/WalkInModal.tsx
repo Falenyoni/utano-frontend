@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { useBookAppointment, useDoctors } from './useAppointments'
 import { checkInAppointment } from './appointmentsApi'
 import { getPatients, quickRegisterPatient } from '@/features/patients/patientsApi'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
+import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 function todayISO() {
   return new Date().toISOString().split('T')[0]
@@ -19,12 +21,11 @@ function plusMinutes(time: string, mins: number) {
   return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}:00`
 }
 
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 const subLabelClass = 'block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1'
 
-export function WalkInPage() {
+interface Props { onClose: () => void }
+
+export function WalkInModal({ onClose }: Props) {
   const navigate = useNavigate()
   const bookAppointment = useBookAppointment()
   const { data: doctors } = useDoctors()
@@ -45,7 +46,8 @@ export function WalkInPage() {
   const [qrLastName, setQrLastName] = useState('')
   const [qrDob, setQrDob] = useState('')
   const [qrGender, setQrGender] = useState('Male')
-  const [qrNationalId, setQrNationalId] = useState('')
+  const [qrIdentifierType, setQrIdentifierType] = useState('NationalId')
+  const [qrIdentifierValue, setQrIdentifierValue] = useState('')
   const [qrPhone, setQrPhone] = useState('')
   const [qrLoading, setQrLoading] = useState(false)
   const [qrError, setQrError] = useState<string | null>(null)
@@ -94,7 +96,8 @@ export function WalkInPage() {
 
   async function handleQuickRegister() {
     setQrError(null)
-    if (!qrFirstName.trim() || !qrLastName.trim() || !qrDob || !qrPhone.trim() || !qrNationalId.trim()) {
+    const identifierRequired = qrIdentifierType !== 'Pending'
+    if (!qrFirstName.trim() || !qrLastName.trim() || !qrDob || !qrPhone.trim() || (identifierRequired && !qrIdentifierValue.trim())) {
       setQrError('All fields are required.')
       return
     }
@@ -105,7 +108,8 @@ export function WalkInPage() {
         lastName: qrLastName.trim(),
         dateOfBirth: qrDob,
         gender: qrGender,
-        nationalId: qrNationalId.trim(),
+        identifierType: qrIdentifierType,
+        identifierValue: identifierRequired ? qrIdentifierValue.trim() : null,
         phoneNumber: qrPhone.trim(),
       })
       selectPatient(result.id, result.fullName)
@@ -138,6 +142,7 @@ export function WalkInPage() {
       })
       // Walk-in patients are physically present — check them in immediately
       await checkInAppointment(booked.id)
+      onClose()
       navigate('/waiting-room')
     } catch {
       setError('Failed to register walk-in. Please try again.')
@@ -147,7 +152,7 @@ export function WalkInPage() {
   const noResultsFound = searched && searchResults.length === 0 && !patientId
 
   return (
-    <div className="max-w-lg space-y-6">
+    <ModalBackdrop onClose={onClose} maxWidth="lg">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Register Walk-in</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -155,7 +160,7 @@ export function WalkInPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         {/* Patient search / selection */}
@@ -185,7 +190,7 @@ export function WalkInPage() {
                 type="text"
                 value={patientSearch}
                 onChange={(e) => handlePatientSearch(e.target.value)}
-                placeholder="Search by name or National ID..."
+                placeholder="Search by name or ID..."
                 className={inputClass}
                 autoComplete="off"
               />
@@ -275,13 +280,16 @@ export function WalkInPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={subLabelClass}>National ID *</label>
-                <input
-                  value={qrNationalId}
-                  onChange={(e) => setQrNationalId(e.target.value)}
-                  placeholder="National ID"
+                <label className={subLabelClass}>Identifier Type *</label>
+                <select
+                  value={qrIdentifierType}
+                  onChange={(e) => setQrIdentifierType(e.target.value)}
                   className={inputClass}
-                />
+                >
+                  <option value="NationalId">National ID</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Pending">Pending (none available yet)</option>
+                </select>
               </div>
               <div>
                 <label className={subLabelClass}>Phone Number *</label>
@@ -292,6 +300,19 @@ export function WalkInPage() {
                   className={inputClass}
                 />
               </div>
+            </div>
+
+            <div>
+              <label className={subLabelClass}>
+                {qrIdentifierType === 'Passport' ? 'Passport Number *' : qrIdentifierType === 'Pending' ? 'Identifier value' : 'National ID Number *'}
+              </label>
+              <input
+                value={qrIdentifierValue}
+                onChange={(e) => setQrIdentifierValue(e.target.value)}
+                disabled={qrIdentifierType === 'Pending'}
+                placeholder={qrIdentifierType === 'Pending' ? 'Not required' : qrIdentifierType === 'Passport' ? 'Passport number' : 'National ID'}
+                className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+              />
             </div>
 
             <div className="flex gap-2 pt-1">
@@ -359,13 +380,13 @@ export function WalkInPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={onClose}
             className="px-4 py-2 rounded-md border border-gray-300 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
           >
             Cancel
           </button>
         </div>
       </form>
-    </div>
+    </ModalBackdrop>
   )
 }

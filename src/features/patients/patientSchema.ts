@@ -1,12 +1,15 @@
 import { z } from 'zod'
 
-export const patientSchema = z.object({
+export const IDENTIFIER_TYPES = ['NationalId', 'Passport', 'Pending'] as const
+
+const baseSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   middleName: z.string().optional(),
   dateOfBirth: z.string().min(1, 'Date of birth is required'),
   gender: z.enum(['Male', 'Female', 'Other']),
-  nationalId: z.string().min(1, 'National ID is required'),
+  identifierType: z.enum(IDENTIFIER_TYPES),
+  identifierValue: z.string().optional(),
   occupation: z.string().optional(),
   contact: z.object({
     phoneNumber: z.string().min(1, 'Phone number is required'),
@@ -25,4 +28,9 @@ export const patientSchema = z.object({
   chronicConditions: z.string().optional(),
 })
 
-export type PatientFormValues = z.infer<typeof patientSchema>
+export const patientSchema = baseSchema.refine(
+  (data) => data.identifierType === 'Pending' || !!data.identifierValue?.trim(),
+  { message: 'A value is required for this identifier type', path: ['identifierValue'] },
+)
+
+export type PatientFormValues = z.infer<typeof baseSchema>

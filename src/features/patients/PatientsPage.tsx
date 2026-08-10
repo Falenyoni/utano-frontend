@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { usePatients } from './usePatients'
 import { PatientImportModal } from './PatientImportModal'
@@ -16,6 +16,9 @@ export function PatientsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Renders NewPatientModal (patients/new) or PatientDetailModal (patients/:id) on top */}
+      <Outlet />
+
       {showImport && (
         <PatientImportModal
           onClose={() => setShowImport(false)}
@@ -75,7 +78,9 @@ export function PatientsPage() {
               >
                 <div>
                   <p className="font-medium text-gray-900 dark:text-gray-100">{patient.fullName}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{patient.nationalId}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    {patient.identifierType === 'Pending' ? 'Pending' : patient.identifierValue}
+                  </p>
                 </div>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{patient.status}</span>
               </Link>
@@ -88,7 +93,7 @@ export function PatientsPage() {
               <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <tr>
                   <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Name</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">National ID</th>
+                  <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Identifier</th>
                   <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
                   <th className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400"></th>
                 </tr>
@@ -97,7 +102,9 @@ export function PatientsPage() {
                 {data.data.map((patient) => (
                   <tr key={patient.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
                     <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{patient.fullName}</td>
-                    <td className="px-4 py-2 text-gray-600 dark:text-gray-400">{patient.nationalId}</td>
+                    <td className="px-4 py-2 text-gray-600 dark:text-gray-400">
+                      {patient.identifierType === 'Pending' ? 'Pending' : patient.identifierValue}
+                    </td>
                     <td className="px-4 py-2 text-gray-600 dark:text-gray-400">{patient.status}</td>
                     <td className="px-4 py-2 text-right">
                       <Link

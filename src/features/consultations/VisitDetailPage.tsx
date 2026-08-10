@@ -12,9 +12,9 @@ import { SpecialtyFields } from '@/shared/components/SpecialtyFields'
 import { SPECIALTIES } from '@/shared/constants/specialties'
 import type { PrescriptionRow } from './prescriptionsApi'
 import type { StockItemSummary } from '@/features/inventory/inventoryApi'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
+import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
-const labelClass = 'block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1'
-const inputClass = 'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400'
 const textareaClass = `${inputClass} resize-none`
 
 const statusColors: Record<string, string> = {
@@ -28,19 +28,6 @@ function Field({ label, value }: { label: string; value: string | number | null 
     <div>
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
       <p className="text-sm text-gray-900 dark:text-gray-100 mt-0.5">{value ?? '—'}</p>
-    </div>
-  )
-}
-
-function ModalBackdrop({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-    >
-      <div className="w-full max-w-lg bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl p-4 sm:p-6 space-y-4 mx-4 max-h-[90vh] overflow-y-auto">
-        {children}
-      </div>
     </div>
   )
 }
@@ -121,7 +108,7 @@ function ReferModal({ visit, onClose }: { visit: VisitDetail; onClose: () => voi
 
   if (sent) {
     return (
-      <ModalBackdrop onClose={onClose}>
+      <ModalBackdrop onClose={onClose} maxWidth="lg">
         <div className="text-center py-6 space-y-3">
           <div className="text-4xl">✅</div>
           <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Referral Sent</h3>
@@ -141,7 +128,7 @@ function ReferModal({ visit, onClose }: { visit: VisitDetail; onClose: () => voi
   }
 
   return (
-    <ModalBackdrop onClose={onClose}>
+    <ModalBackdrop onClose={onClose} maxWidth="lg">
       <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Refer Patient</h3>
       <p className="text-xs text-gray-500 dark:text-gray-400">
         Referring <span className="font-medium text-gray-700 dark:text-gray-300">{visit.patientName}</span>.
@@ -303,7 +290,7 @@ function AddPrescriptionModal({ visitId, onClose }: { visitId: string; onClose: 
   }
 
   return (
-    <ModalBackdrop onClose={onClose}>
+    <ModalBackdrop onClose={onClose} maxWidth="lg">
       <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Add Prescription</h3>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

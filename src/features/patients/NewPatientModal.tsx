@@ -6,6 +6,8 @@ import { useCreatePatient } from './useCreatePatient'
 import { useMedicalAids } from '@/features/medicalAids/useMedicalAids'
 import { COUNTRIES } from '@/shared/constants/countries'
 import { OccupationCombobox } from '@/shared/components/OccupationCombobox'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
+import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 const BLOOD_GROUPS = ['APositive', 'ANegative', 'BPositive', 'BNegative', 'ABPositive', 'ABNegative', 'OPositive', 'ONegative']
 const BLOOD_GROUP_LABELS: Record<string, string> = {
@@ -13,7 +15,7 @@ const BLOOD_GROUP_LABELS: Record<string, string> = {
   ABPositive: 'AB+', ABNegative: 'AB-', OPositive: 'O+', ONegative: 'O-',
 }
 
-export function NewPatientPage() {
+export function NewPatientModal() {
   const navigate = useNavigate()
   const createPatient = useCreatePatient()
   const { data: medicalAids } = useMedicalAids()
@@ -22,11 +24,14 @@ export function NewPatientPage() {
     register,
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<PatientFormValues>({
     resolver: zodResolver(patientSchema),
-    defaultValues: { address: { country: 'Zimbabwe' } },
+    defaultValues: { address: { country: 'Zimbabwe' }, identifierType: 'NationalId' },
   })
+
+  const identifierType = watch('identifierType')
 
   function onSubmit(values: PatientFormValues) {
     createPatient.mutate(values, {
@@ -34,13 +39,10 @@ export function NewPatientPage() {
     })
   }
 
-  const inputClass =
-    'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
-  const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
   const errorClass = 'text-xs text-red-600 dark:text-red-400 mt-1'
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <ModalBackdrop onClose={() => navigate('/patients')} maxWidth="xl">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Register New Patient</h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -83,9 +85,25 @@ export function NewPatientPage() {
             </div>
 
             <div>
-              <label className={labelClass}>National ID</label>
-              <input {...register('nationalId')} className={inputClass} />
-              {errors.nationalId && <p className={errorClass}>{errors.nationalId.message}</p>}
+              <label className={labelClass}>Identifier Type</label>
+              <select {...register('identifierType')} className={inputClass}>
+                <option value="NationalId">National ID</option>
+                <option value="Passport">Passport</option>
+                <option value="Pending">Pending (none available yet)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>
+                {identifierType === 'Passport' ? 'Passport Number' : 'National ID Number'}
+              </label>
+              <input
+                {...register('identifierValue')}
+                disabled={identifierType === 'Pending'}
+                className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+                placeholder={identifierType === 'Pending' ? 'Not required' : undefined}
+              />
+              {errors.identifierValue && <p className={errorClass}>{errors.identifierValue.message}</p>}
             </div>
 
             <div>
@@ -233,6 +251,6 @@ export function NewPatientPage() {
           </button>
         </div>
       </form>
-    </div>
+    </ModalBackdrop>
   )
 }

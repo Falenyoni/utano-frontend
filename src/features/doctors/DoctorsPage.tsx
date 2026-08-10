@@ -13,6 +13,7 @@ import {
 } from './usersApi'
 import { DoctorScheduleModal } from './DoctorScheduleModal'
 import { SPECIALTIES } from '@/shared/constants/specialties'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 const ROLE_COLORS: Record<string, string> = {
   Doctor: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
@@ -31,10 +32,6 @@ const EMPTY_FORM: CreateUserRequest = {
   role: 'Doctor',
   specialty: null,
 }
-
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
 function EditStaffModal({
   user,

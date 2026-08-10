@@ -1,10 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getPractice, updatePractice, type UpdatePracticeRequest } from './practiceApi'
-
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 export function PracticePage() {
   const queryClient = useQueryClient()

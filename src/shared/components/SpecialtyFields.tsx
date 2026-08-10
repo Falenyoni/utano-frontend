@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { emptySpecialtyData, parseSpecialtyData } from '@/shared/constants/specialties'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 interface Props {
   specialty: string
@@ -8,9 +9,6 @@ interface Props {
   readOnly?: boolean
 }
 
-const labelClass = 'block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1'
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400'
 const textareaClass = `${inputClass} resize-none`
 
 const SPECIALTY_FIELDS: Record<string, { key: string; label: string; type: 'input' | 'textarea' }[]> = {

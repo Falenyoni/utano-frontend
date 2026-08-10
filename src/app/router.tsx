@@ -12,23 +12,17 @@ const DashboardPage = lazy(() =>
 const PatientsPage = lazy(() =>
   import('@/features/patients/PatientsPage').then((m) => ({ default: m.PatientsPage })),
 )
-const NewPatientPage = lazy(() =>
-  import('@/features/patients/NewPatientPage').then((m) => ({ default: m.NewPatientPage })),
+const NewPatientModal = lazy(() =>
+  import('@/features/patients/NewPatientModal').then((m) => ({ default: m.NewPatientModal })),
 )
-const PatientDetailPage = lazy(() =>
-  import('@/features/patients/PatientDetailPage').then((m) => ({ default: m.PatientDetailPage })),
+const PatientDetailModal = lazy(() =>
+  import('@/features/patients/PatientDetailModal').then((m) => ({ default: m.PatientDetailModal })),
 )
 const PatientVisitsPage = lazy(() =>
   import('@/features/patients/PatientVisitsPage').then((m) => ({ default: m.PatientVisitsPage })),
 )
 const AppointmentsPage = lazy(() =>
   import('@/features/appointments/AppointmentsPage').then((m) => ({ default: m.AppointmentsPage })),
-)
-const NewAppointmentPage = lazy(() =>
-  import('@/features/appointments/NewAppointmentPage').then((m) => ({ default: m.NewAppointmentPage })),
-)
-const WalkInPage = lazy(() =>
-  import('@/features/appointments/WalkInPage').then((m) => ({ default: m.WalkInPage })),
 )
 const WaitingRoomPage = lazy(() =>
   import('@/features/appointments/WaitingRoomPage').then((m) => ({ default: m.WaitingRoomPage })),
@@ -135,14 +129,17 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { index: true, element: withSuspense(<DashboardPage />) },
-          { path: 'patients', element: withPermission('patients.view', withSuspense(<PatientsPage />)) },
-          { path: 'patients/new', element: withPermission('patients.create', withSuspense(<NewPatientPage />)) },
-          { path: 'patients/:id', element: withPermission('patients.view', withSuspense(<PatientDetailPage />)) },
+          {
+            path: 'patients',
+            element: withPermission('patients.view', withSuspense(<PatientsPage />)),
+            children: [
+              { path: 'new', element: withPermission('patients.create', withSuspense(<NewPatientModal />)) },
+              { path: ':id', element: withPermission('patients.view', withSuspense(<PatientDetailModal />)) },
+            ],
+          },
           { path: 'patients/:id/visits', element: withPermission('patients.view', withSuspense(<PatientVisitsPage />)) },
           { path: 'waiting-room', element: withPermission('appointments.view', withSuspense(<WaitingRoomPage />)) },
           { path: 'appointments', element: withPermission('appointments.view', withSuspense(<AppointmentsPage />)) },
-          { path: 'appointments/new', element: withPermission('appointments.create', withSuspense(<NewAppointmentPage />)) },
-          { path: 'appointments/walk-in', element: withPermission('appointments.create', withSuspense(<WalkInPage />)) },
           { path: 'consultations', element: withPermission(['clinical_notes.view', 'triage.create'], withSuspense(<ConsultationsPage />)) },
           { path: 'consultations/new', element: withPermission('clinical_notes.create', withSuspense(<NewVisitPage />)) },
           { path: 'consultations/:id', element: withPermission(['clinical_notes.view', 'triage.create'], withSuspense(<VisitDetailPage />)) },

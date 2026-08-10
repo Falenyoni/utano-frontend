@@ -6,15 +6,13 @@ import { useMedicalAids } from '@/features/medicalAids/useMedicalAids'
 import { useVisits } from '@/features/consultations/useVisits'
 import type { Contact, Address } from './patientsApi'
 import { OccupationCombobox } from '@/shared/components/OccupationCombobox'
+import { inputClass, labelClass } from '@/shared/constants/formStyles'
+import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 const STATUS_COLORS: Record<string, string> = {
   InProgress: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
   Completed: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
 }
-
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400'
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
 const CONTACT_TYPES = ['Mobile', 'Home', 'Work', 'Emergency']
 const ADDRESS_TYPES = ['Residential', 'Work', 'Postal', 'Other']
@@ -23,19 +21,6 @@ const BLOOD_GROUPS = ['APositive', 'ANegative', 'BPositive', 'BNegative', 'ABPos
 const BLOOD_GROUP_LABELS: Record<string, string> = {
   APositive: 'A+', ANegative: 'A-', BPositive: 'B+', BNegative: 'B-',
   ABPositive: 'AB+', ABNegative: 'AB-', OPositive: 'O+', ONegative: 'O-',
-}
-
-function ModalBackdrop({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-    >
-      <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl p-4 sm:p-6 space-y-4 mx-4">
-        {children}
-      </div>
-    </div>
-  )
 }
 
 function EditContactModal({
@@ -371,9 +356,10 @@ function VisitHistory({ patientId }: { patientId: string }) {
   )
 }
 
-export function PatientDetailPage() {
+export function PatientDetailModal() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const onClose = () => navigate('/patients')
 
   const { data: patient, isLoading, error } = usePatient(id!)
   const { data: medicalAids } = useMedicalAids()
@@ -385,6 +371,8 @@ export function PatientDetailPage() {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [middleName, setMiddleName] = useState('')
+  const [identifierType, setIdentifierType] = useState('NationalId')
+  const [identifierValue, setIdentifierValue] = useState('')
   const [notes, setNotes] = useState('')
   const [occupation, setOccupation] = useState('')
   const [medicalAidId, setMedicalAidId] = useState('')
@@ -402,6 +390,8 @@ export function PatientDetailPage() {
     setFirstName(patient?.firstName ?? '')
     setLastName(patient?.lastName ?? '')
     setMiddleName(patient?.middleName ?? '')
+    setIdentifierType(patient?.identifierType ?? 'NationalId')
+    setIdentifierValue(patient?.identifierValue ?? '')
     setNotes(patient?.notes ?? '')
     setOccupation(patient?.occupation ?? '')
     setMedicalAidId(patient?.medicalAidId ?? '')
@@ -421,6 +411,8 @@ export function PatientDetailPage() {
         firstName,
         lastName,
         middleName: middleName || null,
+        identifierType,
+        identifierValue: identifierType === 'Pending' ? null : identifierValue || null,
         notes: notes || null,
         occupation: occupation || null,
         medicalAidId: medicalAidId || null,
@@ -442,14 +434,23 @@ export function PatientDetailPage() {
     }
   }
 
-  if (isLoading) return <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
+  if (isLoading)
+    return (
+      <ModalBackdrop onClose={onClose} maxWidth="xl">
+        <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
+      </ModalBackdrop>
+    )
   if (error || !patient)
-    return <div className="text-sm text-red-600 dark:text-red-400">Failed to load patient.</div>
+    return (
+      <ModalBackdrop onClose={onClose} maxWidth="xl">
+        <div className="text-sm text-red-600 dark:text-red-400">Failed to load patient.</div>
+      </ModalBackdrop>
+    )
 
   const activeAids = medicalAids?.filter((a) => a.isActive) ?? []
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <ModalBackdrop onClose={onClose} maxWidth="xl">
       {showAddContact && id && (
         <AddContactModal patientId={id} onClose={() => setShowAddContact(false)} />
       )}
@@ -485,10 +486,10 @@ export function PatientDetailPage() {
           </span>
         </div>
         <button
-          onClick={() => navigate('/patients')}
+          onClick={onClose}
           className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
         >
-          ← Back to list
+          ← Close
         </button>
       </div>
 
@@ -508,8 +509,12 @@ export function PatientDetailPage() {
         {!isEditing ? (
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="text-gray-500 dark:text-gray-400">National ID</dt>
-              <dd className="text-gray-900 dark:text-gray-100">{patient.nationalId}</dd>
+              <dt className="text-gray-500 dark:text-gray-400">
+                {patient.identifierType === 'Passport' ? 'Passport' : 'National ID'}
+              </dt>
+              <dd className="text-gray-900 dark:text-gray-100">
+                {patient.identifierType === 'Pending' ? 'Pending' : patient.identifierValue}
+              </dd>
             </div>
             <div>
               <dt className="text-gray-500 dark:text-gray-400">Date of Birth</dt>
@@ -554,6 +559,26 @@ export function PatientDetailPage() {
               <div>
                 <label className={labelClass}>Occupation</label>
                 <OccupationCombobox value={occupation} onChange={setOccupation} className={inputClass} />
+              </div>
+              <div>
+                <label className={labelClass}>Identifier Type</label>
+                <select value={identifierType} onChange={(e) => setIdentifierType(e.target.value)} className={inputClass}>
+                  <option value="NationalId">National ID</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Pending">Pending (none available yet)</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelClass}>
+                  {identifierType === 'Passport' ? 'Passport Number' : 'National ID Number'}
+                </label>
+                <input
+                  value={identifierValue}
+                  onChange={(e) => setIdentifierValue(e.target.value)}
+                  disabled={identifierType === 'Pending'}
+                  placeholder={identifierType === 'Pending' ? 'Not required' : undefined}
+                  className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+                />
               </div>
             </div>
             <div>
@@ -726,6 +751,6 @@ export function PatientDetailPage() {
       >
         {patient.status === 'Active' ? 'Deactivate Patient' : 'Activate Patient'}
       </button>
-    </div>
+    </ModalBackdrop>
   )
 }

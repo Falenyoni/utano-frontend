@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router'
 import { useBookAppointment, useDoctors } from './useAppointments'
 import { useAvailableSlots } from './useScheduling'
 import { usePatients } from '@/features/patients/usePatients'
+import { inputClass } from '@/shared/constants/formStyles'
+import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 const APPOINTMENT_TYPES = [
   'Consultation',
@@ -22,17 +23,15 @@ function nowHHMM() {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 }
 
-const inputClass =
-  'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm'
-
-export function NewAppointmentPage() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const prefill = location.state as {
+interface Props {
+  onClose: () => void
+  prefill?: {
     doctorId?: string; doctorName?: string
     date?: string; startTime?: string; endTime?: string
   } | null
+}
 
+export function NewAppointmentModal({ onClose, prefill = null }: Props) {
   const bookMutation = useBookAppointment()
   const { data: doctorsData, isLoading: loadingDoctors } = useDoctors()
 
@@ -97,7 +96,7 @@ export function NewAppointmentPage() {
         notes: notes || null,
       },
       {
-        onSuccess: () => navigate('/appointments'),
+        onSuccess: onClose,
         onError: (err) => setError(err.message),
       },
     )
@@ -116,7 +115,7 @@ export function NewAppointmentPage() {
   }
 
   return (
-    <div className="max-w-xl space-y-6">
+    <ModalBackdrop onClose={onClose} maxWidth="xl">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Book Appointment</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Schedule a new appointment</p>
@@ -148,7 +147,9 @@ export function NewAppointmentPage() {
                       onClick={() => { setSelectedPatient({ id: p.id, name: p.fullName }); setPatientSearch('') }}
                       className="w-full text-left px-3 py-2 text-sm text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800">
                       {p.fullName}
-                      <span className="ml-2 text-xs text-gray-400">{p.nationalId}</span>
+                      <span className="ml-2 text-xs text-gray-400">
+                        {p.identifierType === 'Pending' ? 'Pending' : p.identifierValue}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -281,7 +282,7 @@ export function NewAppointmentPage() {
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <div className="flex flex-col-reverse sm:flex-row gap-3">
-          <button type="button" onClick={() => navigate('/appointments')}
+          <button type="button" onClick={onClose}
             className="w-full sm:w-auto px-4 py-2 text-sm text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800">
             Cancel
           </button>
@@ -291,6 +292,6 @@ export function NewAppointmentPage() {
           </button>
         </div>
       </form>
-    </div>
+    </ModalBackdrop>
   )
 }
