@@ -13,6 +13,7 @@ import { SPECIALTIES } from '@/shared/constants/specialties'
 import type { PrescriptionRow } from './prescriptionsApi'
 import type { StockItemSummary } from '@/features/inventory/inventoryApi'
 import { inputClass, labelClass } from '@/shared/constants/formStyles'
+import { PatientDocuments } from '@/features/patients/PatientDocuments'
 import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 const textareaClass = `${inputClass} resize-none`
@@ -223,35 +224,6 @@ function ReferModal({ visit, onClose }: { visit: VisitDetail; onClose: () => voi
         </button>
       </div>
     </ModalBackdrop>
-  )
-}
-
-function FilesSection() {
-  return (
-    <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Documents & Files</h3>
-          <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 font-medium">
-            Coming Soon
-          </span>
-        </div>
-      </div>
-
-      <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg p-6 text-center opacity-50 cursor-not-allowed select-none">
-        <div className="text-3xl mb-2">📎</div>
-        <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Attach documents to this visit</p>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Lab results, referral letters, scans, PDFs</p>
-        <button
-          disabled
-          className="mt-3 text-xs border border-gray-300 dark:border-gray-700 text-gray-400 dark:text-gray-500 rounded-md px-3 py-1.5 cursor-not-allowed"
-        >
-          Upload File
-        </button>
-      </div>
-
-      <p className="text-xs text-gray-400 dark:text-gray-500">No documents attached to this visit.</p>
-    </section>
   )
 }
 
@@ -796,8 +768,10 @@ export function VisitDetailPage() {
       {/* Billing */}
       {canViewBilling && <VisitInvoiceSection visitId={id!} isCompleted={isCompleted} />}
 
-      {/* Documents & Files (coming soon) */}
-      {canEditClinical && <FilesSection />}
+      {/* Documents & Files */}
+      {canEditClinical && (
+        <PatientDocuments patientId={visit.patientId} consultationId={id!} title="Visit Documents" />
+      )}
 
       {/* Complete Visit */}
       {canEditClinical && !isCompleted && !editingTriage && !editingNotes && (

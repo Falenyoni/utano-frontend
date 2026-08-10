@@ -23,7 +23,15 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function UploadDocumentModal({ patientId, onClose }: { patientId: string; onClose: () => void }) {
+function UploadDocumentModal({
+  patientId,
+  consultationId,
+  onClose,
+}: {
+  patientId: string
+  consultationId?: string
+  onClose: () => void
+}) {
   const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
   const [attachmentType, setAttachmentType] = useState<FileAttachmentType>('Other')
@@ -33,9 +41,10 @@ function UploadDocumentModal({ patientId, onClose }: { patientId: string; onClos
   const upload = useMutation({
     mutationFn: async () => {
       if (!file) throw new Error('Choose a file first')
-      await uploadFile(file, { patientId, attachmentType, description: description || null })
+      await uploadFile(file, { patientId, consultationId, attachmentType, description: description || null })
     },
     onSuccess: () => {
+      // Prefix match invalidates both the patient-wide list and this visit's scoped list.
       queryClient.invalidateQueries({ queryKey: ['patient-files', patientId] })
       onClose()
     },
@@ -137,7 +146,15 @@ function ViewDocumentModal({ file, onClose }: { file: FileAttachment; onClose: (
   )
 }
 
-export function PatientDocuments({ patientId }: { patientId: string }) {
+export function PatientDocuments({
+  patientId,
+  consultationId,
+  title = 'Documents',
+}: {
+  patientId: string
+  consultationId?: string
+  title?: string
+}) {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuth()
   const canEdit = hasPermission('patients.edit')
@@ -145,8 +162,8 @@ export function PatientDocuments({ patientId }: { patientId: string }) {
   const [viewingFile, setViewingFile] = useState<FileAttachment | null>(null)
 
   const { data: files, isLoading } = useQuery({
-    queryKey: ['patient-files', patientId],
-    queryFn: () => listFiles(patientId),
+    queryKey: ['patient-files', patientId, consultationId ?? null],
+    queryFn: () => listFiles(patientId, undefined, consultationId),
   })
 
   const remove = useMutation({
@@ -162,11 +179,13 @@ export function PatientDocuments({ patientId }: { patientId: string }) {
 
   return (
     <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
-      {showUpload && <UploadDocumentModal patientId={patientId} onClose={() => setShowUpload(false)} />}
+      {showUpload && (
+        <UploadDocumentModal patientId={patientId} consultationId={consultationId} onClose={() => setShowUpload(false)} />
+      )}
       {viewingFile && <ViewDocumentModal file={viewingFile} onClose={() => setViewingFile(null)} />}
 
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Documents</h3>
+        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{title}</h3>
         {canEdit && (
           <button onClick={() => setShowUpload(true)} className="text-xs text-blue-600 dark:text-blue-400 hover:underline">
             + Upload

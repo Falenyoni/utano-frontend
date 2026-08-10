@@ -3,17 +3,10 @@ import { useParams, useNavigate } from 'react-router'
 import { usePatient } from './usePatient'
 import { useUpdatePatient, useDeactivatePatient, useActivatePatient, useAddContact, useUpdateContact, useAddAddress, useUpdateAddress } from './usePatientMutations'
 import { useMedicalAids } from '@/features/medicalAids/useMedicalAids'
-import { useVisits } from '@/features/consultations/useVisits'
 import type { Contact, Address } from './patientsApi'
 import { OccupationCombobox } from '@/shared/components/OccupationCombobox'
 import { inputClass, labelClass } from '@/shared/constants/formStyles'
 import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
-import { PatientDocuments } from './PatientDocuments'
-
-const STATUS_COLORS: Record<string, string> = {
-  InProgress: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
-  Completed: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
-}
 
 const CONTACT_TYPES = ['Mobile', 'Home', 'Work', 'Emergency']
 const ADDRESS_TYPES = ['Residential', 'Work', 'Postal', 'Other']
@@ -307,53 +300,6 @@ function AddAddressModal({ patientId, onClose }: { patientId: string; onClose: (
         </div>
       </form>
     </ModalBackdrop>
-  )
-}
-
-function VisitHistory({ patientId }: { patientId: string }) {
-  const navigate = useNavigate()
-  const { data, isLoading } = useVisits({ patientId, page: 1, pageSize: 1 })
-  const last = data?.data[0]
-
-  return (
-    <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Last Visit</h3>
-        <button
-          onClick={() => navigate(`/patients/${patientId}/visits`)}
-          className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          View all →
-        </button>
-      </div>
-
-      {isLoading && <p className="text-sm text-gray-400">Loading...</p>}
-
-      {!isLoading && !last && (
-        <p className="text-sm text-gray-400">No visits recorded.</p>
-      )}
-
-      {last && (
-        <div
-          onClick={() => navigate(`/consultations/${last.id}`)}
-          className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md p-2 -mx-2 transition-colors"
-        >
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <p className="text-sm text-gray-900 dark:text-gray-100 font-medium">{last.visitDate}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{last.doctorName}</p>
-              {last.diagnosis && <p className="text-xs text-gray-500 dark:text-gray-400">{last.diagnosis}</p>}
-            </div>
-            <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${STATUS_COLORS[last.status] ?? ''}`}>
-              {last.status}
-            </span>
-          </div>
-          {data && data.totalCount > 1 && (
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{data.totalCount - 1} earlier visit{data.totalCount > 2 ? 's' : ''}</p>
-          )}
-        </div>
-      )}
-    </section>
   )
 }
 
@@ -739,9 +685,13 @@ export function PatientDetailModal() {
         ))}
       </section>
 
-      <PatientDocuments patientId={id!} />
-
-      <VisitHistory patientId={id!} />
+      <button
+        onClick={() => navigate(`/patients/${id}/visits`)}
+        className="w-full text-left bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800"
+      >
+        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Visits & Documents</span>
+        <span className="text-xs text-blue-600 dark:text-blue-400">View all →</span>
+      </button>
 
       <button
         onClick={handleToggleStatus}

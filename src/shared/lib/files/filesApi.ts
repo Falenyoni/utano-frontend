@@ -67,9 +67,14 @@ export async function uploadLogo(file: File): Promise<string> {
   return uploadFile(file, { patientId: null, attachmentType: 'Logo' })
 }
 
-export async function listFiles(patientId: string, type?: FileAttachmentType): Promise<FileAttachment[]> {
+export async function listFiles(
+  patientId: string,
+  type?: FileAttachmentType,
+  consultationId?: string,
+): Promise<FileAttachment[]> {
   const params = new URLSearchParams({ patientId })
   if (type) params.set('type', type)
+  if (consultationId) params.set('consultationId', consultationId)
   const res = await apiFetch(`/api/files?${params.toString()}`)
   if (!res.ok) throw new Error('Failed to load documents')
   return res.json()
