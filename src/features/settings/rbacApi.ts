@@ -5,7 +5,7 @@ import { apiFetch } from '@/shared/lib/api/apiFetch'
 export interface BrandingDto {
   practiceName: string
   primaryColor: string | null
-  logoBase64: string | null
+  logoUrl: string | null
 }
 
 export async function getBranding(): Promise<BrandingDto> {
@@ -16,7 +16,8 @@ export async function getBranding(): Promise<BrandingDto> {
 
 export async function updateBranding(data: {
   primaryColor: string | null
-  logoBase64?: string | null
+  logoFileId?: string | null
+  clearLogo?: boolean
 }): Promise<void> {
   const res = await apiFetch('/api/branding', { method: 'POST', body: JSON.stringify(data) })
   if (!res.ok) throw new Error('Failed to save branding')

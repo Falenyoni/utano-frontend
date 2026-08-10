@@ -8,6 +8,7 @@ import type { Contact, Address } from './patientsApi'
 import { OccupationCombobox } from '@/shared/components/OccupationCombobox'
 import { inputClass, labelClass } from '@/shared/constants/formStyles'
 import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
+import { PatientDocuments } from './PatientDocuments'
 
 const STATUS_COLORS: Record<string, string> = {
   InProgress: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
@@ -737,6 +738,8 @@ export function PatientDetailModal() {
           </div>
         ))}
       </section>
+
+      <PatientDocuments patientId={id!} />
 
       <VisitHistory patientId={id!} />
 

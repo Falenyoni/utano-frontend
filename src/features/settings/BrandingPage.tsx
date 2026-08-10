@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef, type ChangeEvent } from 'react'
+import { useState, useEffect, type ChangeEvent } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getBranding, updateBranding as updateBrandingApi } from './rbacApi'
+import { uploadLogo } from '@/shared/lib/files/filesApi'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 
 const PRESET_COLORS = [
@@ -16,17 +17,15 @@ export function BrandingPage() {
   const { data: branding } = useQuery({ queryKey: ['branding'], queryFn: getBranding })
 
   const [primaryColor, setPrimaryColor] = useState(user?.primaryColor ?? '#3b82f6')
-  const [logoPreview, setLogoPreview] = useState<string | null>(user?.logoBase64 ?? null)
-  const [logoBase64, setLogoBase64] = useState<string | null>(null)
-
-  const logoBase64Ref = useRef(logoBase64)
-  useEffect(() => { logoBase64Ref.current = logoBase64 }, [logoBase64])
+  const [logoPreview, setLogoPreview] = useState<string | null>(user?.logoUrl ?? null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [clearLogo, setClearLogo] = useState(false)
 
   useEffect(() => {
-    if (branding?.logoBase64 && !logoBase64) {
-      setLogoPreview(branding.logoBase64)
+    if (branding?.logoUrl && !pendingFile && !clearLogo) {
+      setLogoPreview(branding.logoUrl)
     }
-  }, [branding?.logoBase64, logoBase64])
+  }, [branding?.logoUrl, pendingFile, clearLogo])
 
   useEffect(() => {
     if (branding?.primaryColor) {
@@ -38,30 +37,28 @@ export function BrandingPage() {
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > 2_000_000) { alert('Logo must be under 2 MB'); return }
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = reader.result as string
-      setLogoPreview(result)
-      setLogoBase64(result)
-    }
-    reader.readAsDataURL(file)
+    setPendingFile(file)
+    setClearLogo(false)
+    setLogoPreview(URL.createObjectURL(file))
+  }
+
+  function handleRemove() {
+    setPendingFile(null)
+    setClearLogo(true)
+    setLogoPreview(null)
   }
 
   const save = useMutation({
-    mutationFn: () => {
-      const current = logoBase64Ref.current
-      return updateBrandingApi({
-        primaryColor,
-        logoBase64: current === '' ? null : (current ?? undefined),
-      })
+    mutationFn: async () => {
+      const logoFileId = pendingFile ? await uploadLogo(pendingFile) : undefined
+      return updateBrandingApi({ primaryColor, logoFileId, clearLogo })
     },
     onSuccess: () => {
-      const current = logoBase64Ref.current
-      const resolvedLogo =
-        current === '' ? null
-        : current !== null ? current
-        : branding?.logoBase64 ?? user?.logoBase64 ?? null
-      updateBranding(primaryColor, resolvedLogo)
+      setPendingFile(null)
+      setClearLogo(false)
+      // Applies the new primary-colour CSS var immediately; the logo itself is refreshed by the
+      // branding query invalidation below (Sidebar/BrandingPage both read the same query key).
+      updateBranding(primaryColor, user?.logoUrl ?? null)
       qc.invalidateQueries({ queryKey: ['branding'] })
     },
   })
@@ -110,7 +107,7 @@ export function BrandingPage() {
               </label>
               {logoPreview && (
                 <button
-                  onClick={() => { setLogoPreview(null); setLogoBase64('') }}
+                  onClick={handleRemove}
                   className="block text-xs text-red-500 hover:underline"
                 >
                   Remove logo

@@ -11,7 +11,7 @@ export interface User {
   practiceId: string
   practiceName: string
   primaryColor?: string | null
-  logoBase64?: string | null
+  logoUrl?: string | null
   hasDispensary?: boolean
   subscriptionTier: string
   subscriptionStatus: string
@@ -74,7 +74,7 @@ interface AuthContextValue {
   logout: () => void
   hasPermission: (permission: string) => boolean
   hasAnyRole: (...roles: string[]) => boolean
-  updateBranding: (primaryColor: string | null, logoBase64: string | null) => void
+  updateBranding: (primaryColor: string | null, logoUrl: string | null) => void
   subscription: SubscriptionState | null
 }
 
@@ -131,10 +131,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { tier: user.subscriptionTier, status: user.subscriptionStatus, trialEndsAt, isTrialActive, trialDaysLeft, isActive }
   }
 
-  function updateBranding(primaryColor: string | null, logoBase64: string | null) {
+  function updateBranding(primaryColor: string | null, logoUrl: string | null) {
     setUser((u) => {
       if (!u) return u
-      const updated = { ...u, primaryColor, logoBase64 }
+      const updated = { ...u, primaryColor, logoUrl }
       const s = getStoredAuth()
       if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, user: updated }))
       return updated

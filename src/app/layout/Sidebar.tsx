@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 import { useFeatures } from '@/shared/lib/features/FeaturesContext'
+import { getBranding } from '@/features/settings/rbacApi'
 
 interface SidebarProps {
   open: boolean
@@ -50,13 +52,23 @@ function NavContent({ user }: { user: ReturnType<typeof useAuth>['user'] }) {
     return permOk && (!item.feature || hasFeature(item.feature))
   })
 
+  // Presigned R2 URLs expire in ~60 min - refetch well before that so a session left open
+  // doesn't end up with a dead <img src>. user.logoUrl (from login) covers the first paint.
+  const { data: branding } = useQuery({
+    queryKey: ['branding'],
+    queryFn: getBranding,
+    staleTime: 45 * 60 * 1000,
+    refetchInterval: 45 * 60 * 1000,
+  })
+  const logoUrl = branding?.logoUrl ?? user?.logoUrl
+
   return (
     <>
       <div className="px-4 py-4 border-b border-gray-200 dark:border-gray-800">
         <div className="flex flex-col items-center gap-2 py-2">
-          {user?.logoBase64 ? (
+          {logoUrl ? (
             <img
-              src={user.logoBase64}
+              src={logoUrl}
               alt="Practice logo"
               className="h-12 w-12 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-700"
             />

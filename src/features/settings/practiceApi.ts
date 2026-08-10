@@ -9,7 +9,7 @@ export interface PracticeDetail {
   hasDispensary: boolean
   adhozNumber: string | null
   bpNumber: string | null
-  logoBase64: string | null
+  logoUrl: string | null
 }
 
 export interface UpdatePracticeRequest {

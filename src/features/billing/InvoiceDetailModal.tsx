@@ -92,9 +92,17 @@ export function InvoiceDetailModal({ invoiceId, onClose }: Props) {
     let headerBottom = 14
     const practiceData = practice ?? await getPractice().catch(() => null)
 
-    if (practiceData?.logoBase64) {
+    if (practiceData?.logoUrl) {
       try {
-        doc.addImage(practiceData.logoBase64, 14, 10, 40, 16)
+        // addImage needs a data URL, not a remote URL - fetch the presigned R2 URL and inline it.
+        const blob = await (await fetch(practiceData.logoUrl)).blob()
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as string)
+          reader.onerror = reject
+          reader.readAsDataURL(blob)
+        })
+        doc.addImage(dataUrl, 14, 10, 40, 16)
         headerBottom = 30
       } catch { /* continue without logo */ }
     }

@@ -16,7 +16,7 @@ export interface LoginResponse {
   practiceId: string
   practiceName: string
   primaryColor: string | null
-  logoBase64: string | null
+  logoUrl: string | null
   hasDispensary: boolean
   subscriptionTier: string
   subscriptionStatus: string
