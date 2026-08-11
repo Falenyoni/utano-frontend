@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { Sidebar } from '@/app/layout/Sidebar'
 import { Navbar } from '@/app/layout/Navbar'
@@ -8,6 +8,19 @@ import { TrialBanner, TrialExpiredBanner } from '@/shared/lib/auth/TrialBanner'
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const closeSidebar = useCallback(() => setSidebarOpen(false), [])
+
+  // Without this, a file dropped anywhere outside a dropzone's exact bounds (e.g. PatientDocuments)
+  // falls through to the browser's default behaviour - navigating the whole tab to render the raw
+  // file. Blocking it globally means individual dropzones only need to handle their own onDrop.
+  useEffect(() => {
+    const preventDefault = (e: DragEvent) => e.preventDefault()
+    window.addEventListener('dragover', preventDefault)
+    window.addEventListener('drop', preventDefault)
+    return () => {
+      window.removeEventListener('dragover', preventDefault)
+      window.removeEventListener('drop', preventDefault)
+    }
+  }, [])
 
   return (
     <FeaturesProvider>
