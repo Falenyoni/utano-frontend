@@ -6,17 +6,23 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setIsSubmitting(true)
+    setError(null)
     try {
+      // The backend always returns 200 here regardless of whether the email is registered -
+      // that part is deliberate (prevents enumeration). This only shows "check your email" when
+      // the request actually succeeded; a genuine network/server failure surfaces as a real error
+      // instead of being silently swallowed too.
       await forgotPassword(email)
-    } finally {
-      // Always show the same "check your email" state, success or failure - the backend never
-      // reveals whether the address is registered, and the frontend shouldn't undo that either.
-      setIsSubmitting(false)
       setSubmitted(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -36,6 +42,11 @@ export function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg px-3 py-2">
+                {error}
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Email
