@@ -26,7 +26,7 @@ export function ModalBackdrop({
       }}
     >
       <div
-        className={`relative w-full ${MAX_WIDTH_CLASSES[maxWidth]} bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl p-4 sm:p-6 space-y-4 mx-4 max-h-[90vh] overflow-y-auto`}
+        className={`relative w-full ${MAX_WIDTH_CLASSES[maxWidth]} bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl p-4 sm:p-6 space-y-4 mx-4 max-h-[90vh] overflow-y-auto overscroll-contain`}
       >
         <button
           onClick={onClose}
