@@ -93,6 +93,22 @@ export async function updateStockItem(id: string, req: AddStockItemRequest): Pro
   if (!res.ok) throw new Error('Failed to update stock item')
 }
 
+export interface BulkRepriceRequest {
+  category: string
+  target: 'SellingPrice' | 'CostPrice' | 'Both'
+  adjustmentType: 'Percent' | 'Fixed'
+  value: number
+}
+
+export async function bulkRepriceStockItems(req: BulkRepriceRequest): Promise<{ itemsUpdated: number }> {
+  const res = await apiFetch('/api/inventory/stock/bulk-reprice', { method: 'POST', body: JSON.stringify(req) })
+  if (!res.ok) {
+    const err = await res.json().catch(() => null)
+    throw new Error(err?.detail ?? 'Failed to apply bulk reprice')
+  }
+  return res.json()
+}
+
 export async function receiveStock(id: string, quantity: number, unitCost?: number, notes?: string): Promise<void> {
   const res = await apiFetch(`/api/inventory/stock/${id}/receive`, {
     method: 'POST', body: JSON.stringify({ quantity, unitCost: unitCost ?? null, notes: notes ?? null })

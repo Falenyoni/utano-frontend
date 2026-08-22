@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  addStockItem, adjustStock, deactivateStockItem, getStockItem,
+  addStockItem, adjustStock, bulkRepriceStockItems, deactivateStockItem, getStockItem,
   getStockItems, receiveStock, updateStockItem,
   type GetStockItemsParams,
 } from './inventoryApi'
@@ -45,6 +45,14 @@ export function useAdjustStock() {
     mutationFn: ({ id, quantity, notes }: { id: string; quantity: number; notes?: string }) =>
       adjustStock(id, quantity, notes),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['stock-items'] }); qc.invalidateQueries({ queryKey: ['stock-item'] }) },
+  })
+}
+
+export function useBulkRepriceStockItems() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: bulkRepriceStockItems,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['stock-items'] }),
   })
 }
 

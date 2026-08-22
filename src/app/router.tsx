@@ -48,6 +48,12 @@ const InventoryPage = lazy(() =>
 const StockItemDetailPage = lazy(() =>
   import('@/features/inventory/StockItemDetailPage'),
 )
+const StockTakesPage = lazy(() =>
+  import('@/features/inventory/StockTakesPage').then((m) => ({ default: m.StockTakesPage })),
+)
+const StockTakeDetailPage = lazy(() =>
+  import('@/features/inventory/StockTakeDetailPage').then((m) => ({ default: m.StockTakeDetailPage })),
+)
 const ReportsPage = lazy(() =>
   import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 )
@@ -160,6 +166,8 @@ export const router = createBrowserRouter([
           { path: 'billing', element: withPermission('billing.view', withSuspense(<BillingPage />)) },
           { path: 'billing/:id', element: withPermission('billing.view', withSuspense(<InvoiceDetailPage />)) },
           { path: 'inventory', element: withPermission('inventory.view', withSuspense(<InventoryPage />)) },
+          { path: 'inventory/stock-takes', element: withPermission('inventory.view', withSuspense(<StockTakesPage />)) },
+          { path: 'inventory/stock-takes/:id', element: withPermission('inventory.view', withSuspense(<StockTakeDetailPage />)) },
           { path: 'inventory/:id', element: withPermission('inventory.view', withSuspense(<StockItemDetailPage />)) },
           { path: 'dispensary', element: withPermission('dispensary.view', withSuspense(<DispensaryPage />)) },
           { path: 'reports', element: withPermission('reports.view', withSuspense(<ReportsPage />)) },

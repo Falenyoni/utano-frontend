@@ -197,6 +197,8 @@ export interface RevenueSummary {
   paidCount: number
   outstandingCount: number
   byMonth: { month: string; invoiced: number; collected: number }[]
+  byDoctor: { doctorName: string; invoiced: number; collected: number; invoiceCount: number }[]
+  byService: { serviceType: string; amount: number; lineItemCount: number }[]
 }
 
 export async function getRevenueSummary(params: { dateFrom?: string; dateTo?: string }): Promise<RevenueSummary> {

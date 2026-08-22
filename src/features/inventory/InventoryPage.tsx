@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { useAddStockItem, useAdjustStock, useReceiveStock, useStockItems, useUpdateStockItem } from './useInventory'
-import { getStockItems, type AddStockItemRequest, type StockItemSummary } from './inventoryApi'
+import { useAddStockItem, useAdjustStock, useReceiveStock, useStockItems, useUpdateStockItem, useBulkRepriceStockItems } from './useInventory'
+import { getStockItems, type AddStockItemRequest, type StockItemSummary, type BulkRepriceRequest } from './inventoryApi'
 import { InventoryImportModal } from './InventoryImportModal'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 
@@ -86,11 +86,39 @@ export function InventoryPage() {
   const [editItem, setEditItem] = useState<StockItemSummary | null>(null)
   const [editForm, setEditForm] = useState<AddStockItemRequest>(blankItem)
 
+  const [addMarkupPercent, setAddMarkupPercent] = useState('')
+  const [editMarkupPercent, setEditMarkupPercent] = useState('')
+
+  const [showBulkReprice, setShowBulkReprice] = useState(false)
+  const [bulkForm, setBulkForm] = useState<BulkRepriceRequest>({
+    category: 'Medication', target: 'SellingPrice', adjustmentType: 'Percent', value: 0,
+  })
+  const [bulkError, setBulkError] = useState('')
+  const [bulkSuccess, setBulkSuccess] = useState('')
+
   const { data, isLoading } = useStockItems({ search, category, lowStockOnly, activeOnly: true, page, pageSize: 20 })
   const addMutation = useAddStockItem()
   const receiveMutation = useReceiveStock()
   const adjustMutation = useAdjustStock()
   const updateMutation = useUpdateStockItem()
+  const bulkRepriceMutation = useBulkRepriceStockItems()
+
+  function applyMarkup(costPrice: number, markupPercent: string, setSellingPrice: (v: number) => void) {
+    const markup = Number(markupPercent)
+    if (!markupPercent || Number.isNaN(markup)) return
+    setSellingPrice(Math.round(costPrice * (1 + markup / 100) * 100) / 100)
+  }
+
+  function handleBulkReprice(e: React.FormEvent) {
+    e.preventDefault()
+    setBulkError('')
+    setBulkSuccess('')
+    if (!bulkForm.value) { setBulkError('Enter a non-zero adjustment value'); return }
+    bulkRepriceMutation.mutate(bulkForm, {
+      onSuccess: (result) => setBulkSuccess(`Updated ${result.itemsUpdated} item(s).`),
+      onError: (err) => setBulkError(err.message),
+    })
+  }
 
   const items = data?.data ?? []
   const lowStockCount = items.filter((i) => i.isLowStock).length
@@ -140,6 +168,7 @@ export function InventoryPage() {
 
   function openEdit(item: StockItemSummary) {
     setEditItem(item)
+    setEditMarkupPercent('')
     setEditForm({
       name: item.name,
       sku: item.sku ?? '',
@@ -174,6 +203,18 @@ export function InventoryPage() {
         </div>
         {canManage && (
           <div className="flex items-center gap-2">
+            <Link
+              to="/inventory/stock-takes"
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              Stock Takes
+            </Link>
+            <button
+              onClick={() => { setShowBulkReprice(true); setBulkError(''); setBulkSuccess('') }}
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              Bulk Reprice
+            </button>
             <button
               onClick={() => setShowImport(true)}
               className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
@@ -181,7 +222,7 @@ export function InventoryPage() {
               ↑ Import
             </button>
             <button
-              onClick={() => { setShowAdd(true); setAddError('') }}
+              onClick={() => { setShowAdd(true); setAddError(''); setAddMarkupPercent('') }}
               className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
             >
               + Add Item
@@ -358,6 +399,14 @@ export function InventoryPage() {
                   <input type="number" min={0} step="0.01" value={form.costPrice}
                     onChange={(e) => setForm({ ...form, costPrice: Number(e.target.value) })} className={inputCls} />
                 </div>
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Target Markup % (optional)</label>
+                  <input type="number" step="0.1" value={addMarkupPercent} placeholder="e.g. 30"
+                    onChange={(e) => {
+                      setAddMarkupPercent(e.target.value)
+                      applyMarkup(form.costPrice, e.target.value, (v) => setForm((f) => ({ ...f, sellingPrice: v })))
+                    }} className={inputCls} />
+                </div>
                 <div className="col-span-2">
                   <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Description</label>
                   <textarea value={form.description ?? ''} rows={2}
@@ -459,6 +508,16 @@ export function InventoryPage() {
                   <input type="number" min={0} value={editForm.reorderLevel} onChange={(e) => setEditForm((f) => ({ ...f, reorderLevel: Number(e.target.value) }))} className={inputCls} />
                 </div>
               </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Target Markup % (optional)</label>
+                  <input type="number" step="0.1" value={editMarkupPercent} placeholder="e.g. 30"
+                    onChange={(e) => {
+                      setEditMarkupPercent(e.target.value)
+                      applyMarkup(editForm.costPrice, e.target.value, (v) => setEditForm((f) => ({ ...f, sellingPrice: v })))
+                    }} className={inputCls} />
+                </div>
+              </div>
               {updateMutation.isError && (
                 <p className="text-sm text-red-600 dark:text-red-400">{String(updateMutation.error)}</p>
               )}
@@ -470,6 +529,61 @@ export function InventoryPage() {
                 <button type="submit" disabled={updateMutation.isPending}
                   className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
                   {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Reprice Modal */}
+      {showBulkReprice && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl p-6 w-full max-w-sm">
+            <h2 className="text-lg font-semibold mb-1 text-gray-900 dark:text-gray-100">Bulk Reprice</h2>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">Apply a price change across every active item in a category</p>
+            <form onSubmit={handleBulkReprice} className="space-y-3">
+              <div>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Category</label>
+                <select value={bulkForm.category} onChange={(e) => setBulkForm((f) => ({ ...f, category: e.target.value }))} className={inputCls}>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Apply To</label>
+                <select value={bulkForm.target} onChange={(e) => setBulkForm((f) => ({ ...f, target: e.target.value as BulkRepriceRequest['target'] }))} className={inputCls}>
+                  <option value="SellingPrice">Selling Price</option>
+                  <option value="CostPrice">Cost Price</option>
+                  <option value="Both">Both</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Adjustment</label>
+                  <select value={bulkForm.adjustmentType} onChange={(e) => setBulkForm((f) => ({ ...f, adjustmentType: e.target.value as BulkRepriceRequest['adjustmentType'] }))} className={inputCls}>
+                    <option value="Percent">Percent (%)</option>
+                    <option value="Fixed">Fixed Amount (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value</label>
+                  <input type="number" step="0.01" value={bulkForm.value || ''} placeholder="e.g. 5 or -10"
+                    onChange={(e) => setBulkForm((f) => ({ ...f, value: Number(e.target.value) }))} className={inputCls} />
+                </div>
+              </div>
+              <p className="text-xs text-gray-400 dark:text-gray-500">
+                Positive increases, negative decreases. E.g. Percent + 5 raises prices 5%.
+              </p>
+              {bulkError && <p className="text-sm text-red-600 dark:text-red-400">{bulkError}</p>}
+              {bulkSuccess && <p className="text-sm text-green-600 dark:text-green-400">{bulkSuccess}</p>}
+              <div className="flex gap-3 justify-end pt-2">
+                <button type="button" onClick={() => setShowBulkReprice(false)}
+                  className="px-4 py-2 text-sm border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
+                  Close
+                </button>
+                <button type="submit" disabled={bulkRepriceMutation.isPending}
+                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  {bulkRepriceMutation.isPending ? 'Applying...' : 'Apply'}
                 </button>
               </div>
             </form>

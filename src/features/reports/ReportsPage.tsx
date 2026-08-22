@@ -87,6 +87,28 @@ function RevenueReport() {
       })
     }
 
+    if (data.byDoctor.length > 0) {
+      const y2 = ((doc as any).lastAutoTable?.finalY ?? y1) + 10
+      autoTable(doc, {
+        startY: y2,
+        head: [['Doctor', 'Invoiced', 'Collected', 'Invoices']],
+        body: data.byDoctor.map((d) => [d.doctorName, fc(d.invoiced), fc(d.collected), String(d.invoiceCount)]),
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+        styles: { fontSize: 9 },
+      })
+    }
+
+    if (data.byService.length > 0) {
+      const y3 = ((doc as any).lastAutoTable?.finalY ?? y1) + 10
+      autoTable(doc, {
+        startY: y3,
+        head: [['Service Type', 'Amount', 'Line Items']],
+        body: data.byService.map((s) => [s.serviceType, fc(s.amount), String(s.lineItemCount)]),
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } },
+        styles: { fontSize: 9 },
+      })
+    }
+
     doc.save(`revenue-summary-${dateFrom}-${dateTo}.pdf`)
   }
 
@@ -168,6 +190,60 @@ function RevenueReport() {
               <div className="flex gap-4 pt-1 text-xs text-gray-400">
                 <span className="flex items-center gap-1"><span className="w-3 h-2 bg-blue-500 rounded inline-block" /> Invoiced</span>
                 <span className="flex items-center gap-1"><span className="w-3 h-2 bg-green-500 rounded inline-block" /> Collected</span>
+              </div>
+            </div>
+          )}
+
+          {data.byDoctor.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">By Doctor</p>
+              <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                    <tr>
+                      <th className="text-left px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Doctor</th>
+                      <th className="text-right px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Invoiced</th>
+                      <th className="text-right px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Collected</th>
+                      <th className="text-right px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Invoices</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.byDoctor.map((d) => (
+                      <tr key={d.doctorName} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
+                        <td className="px-3 py-2 text-gray-900 dark:text-gray-100">{d.doctorName}</td>
+                        <td className="px-3 py-2 text-right text-gray-700 dark:text-gray-300">{fmt(d.invoiced)}</td>
+                        <td className="px-3 py-2 text-right text-green-600 dark:text-green-400">{fmt(d.collected)}</td>
+                        <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400">{d.invoiceCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {data.byService.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">By Service Type</p>
+              <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                    <tr>
+                      <th className="text-left px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Service Type</th>
+                      <th className="text-right px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Amount</th>
+                      <th className="text-right px-3 py-2 font-medium text-gray-500 dark:text-gray-400">Line Items</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.byService.map((s) => (
+                      <tr key={s.serviceType} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
+                        <td className="px-3 py-2 text-gray-900 dark:text-gray-100">{s.serviceType}</td>
+                        <td className="px-3 py-2 text-right text-gray-700 dark:text-gray-300">{fmt(s.amount)}</td>
+                        <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400">{s.lineItemCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
