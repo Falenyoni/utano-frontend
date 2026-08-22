@@ -3,8 +3,12 @@ import { useAuditLog } from './useAuditLog'
 
 const PAGE_SIZE = 50
 
-const ENTITY_TYPES = ['', 'Visit', 'Patient', 'Invoice', 'Prescription', 'StockItem']
-const ACTIONS = ['', 'Triaged', 'Completed', 'Created', 'Updated', 'Deleted', 'Dispensed']
+const ENTITY_TYPES = ['', 'Visit', 'Patient', 'Invoice', 'Payment', 'PaymentPlan', 'Prescription', 'StockItem', 'User']
+const ACTIONS = [
+  '', 'Triaged', 'Completed', 'Created', 'Updated', 'Deleted', 'Dispensed',
+  'Registered', 'Activated', 'Deactivated', 'Added', 'Recorded',
+  'Issued', 'Voided', 'ClaimSubmitted', 'ClaimStatusUpdated', 'RolesAssigned', 'PasswordReset',
+]
 
 export function AuditLogPage() {
   const [entityType, setEntityType] = useState('')
@@ -38,7 +42,7 @@ export function AuditLogPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Audit Log</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-          Immutable record of clinical and system events
+          Immutable record of clinical, billing, inventory, and staff account events
         </p>
       </div>
 
