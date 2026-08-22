@@ -106,6 +106,11 @@ export async function checkInAppointment(id: string): Promise<void> {
   if (!res.ok) throw new Error('Failed to check in appointment')
 }
 
+export async function undoNoShowAppointment(id: string): Promise<void> {
+  const res = await apiFetch(`/api/appointments/${id}/undo-no-show`, { method: 'PUT' })
+  if (!res.ok) throw new Error('Failed to undo no-show')
+}
+
 export async function cancelAppointment(id: string, reason: string): Promise<void> {
   const res = await apiFetch(`/api/appointments/${id}/cancel`, {
     method: 'PUT',

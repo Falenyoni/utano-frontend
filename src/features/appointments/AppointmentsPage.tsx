@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { useAppointments, useCancelAppointment, useCheckInAppointment, useRescheduleAppointment, useReassignAppointment, useDoctors } from './useAppointments'
+import { useAppointments, useCancelAppointment, useCheckInAppointment, useUndoNoShowAppointment, useRescheduleAppointment, useReassignAppointment, useDoctors } from './useAppointments'
 import { ImportAppointmentsModal } from './ImportAppointmentsModal'
 import { DayGridView } from './DayGridView'
 import { type AppointmentSummary } from './appointmentsApi'
@@ -84,6 +84,7 @@ export function AppointmentsPage() {
 
   const cancelMutation = useCancelAppointment()
   const checkInMutation = useCheckInAppointment()
+  const undoNoShowMutation = useUndoNoShowAppointment()
   const rescheduleMutation = useRescheduleAppointment()
   const reassignMutation = useReassignAppointment()
 
@@ -275,7 +276,7 @@ export function AppointmentsPage() {
                     {onlyOverdue && <span className="font-medium">{appt.appointmentDate} · </span>}
                     {appt.startTime.slice(0, 5)} – {appt.endTime.slice(0, 5)}
                   </span>
-                  {ACTIVE_STATUSES.includes(appt.status) && (
+                  {(ACTIVE_STATUSES.includes(appt.status) || appt.status === 'NoShow') && (
                     <div className="flex gap-3">
                       {appt.status === 'InProgress' ? (
                         canOpenVisit && appt.visitId && (
@@ -296,6 +297,12 @@ export function AppointmentsPage() {
                             <button onClick={() => navigate('/consultations/new', { state: { patientId: appt.patientId, patientName: appt.patientName, doctorId: appt.doctorId, doctorName: appt.doctorName, appointmentId: appt.id, visitDate: appt.appointmentDate } })}
                               className="text-xs text-green-600 dark:text-green-400 hover:underline font-medium">
                               Open Visit
+                            </button>
+                          )}
+                          {appt.status === 'NoShow' && (
+                            <button onClick={() => undoNoShowMutation.mutate(appt.id)} disabled={undoNoShowMutation.isPending}
+                              className="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium disabled:opacity-50">
+                              Undo No-Show
                             </button>
                           )}
                           <button onClick={() => openReschedule(appt)}
@@ -357,7 +364,7 @@ export function AppointmentsPage() {
                       </div>
                     </td>
                     <td className="px-4 py-2">
-                      {ACTIVE_STATUSES.includes(appt.status) && (
+                      {(ACTIVE_STATUSES.includes(appt.status) || appt.status === 'NoShow') && (
                         <div className="flex items-center justify-end gap-3">
                           {appt.status === 'InProgress' ? (
                             canOpenVisit && appt.visitId && (
@@ -379,6 +386,12 @@ export function AppointmentsPage() {
                                   state: { patientId: appt.patientId, patientName: appt.patientName, doctorId: appt.doctorId, doctorName: appt.doctorName, appointmentId: appt.id, visitDate: appt.appointmentDate }
                                 })} className="text-xs text-green-600 dark:text-green-400 hover:underline font-medium">
                                   Open Visit
+                                </button>
+                              )}
+                              {appt.status === 'NoShow' && (
+                                <button onClick={() => undoNoShowMutation.mutate(appt.id)} disabled={undoNoShowMutation.isPending}
+                                  className="text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium disabled:opacity-50">
+                                  Undo No-Show
                                 </button>
                               )}
                               <button onClick={() => openReschedule(appt)}

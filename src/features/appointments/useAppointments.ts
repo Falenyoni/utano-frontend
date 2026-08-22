@@ -5,6 +5,7 @@ import {
   bookAppointment,
   cancelAppointment,
   checkInAppointment,
+  undoNoShowAppointment,
   rescheduleAppointment,
   reassignAppointment,
   type GetAppointmentsParams,
@@ -38,6 +39,14 @@ export function useCheckInAppointment() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => checkInAppointment(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+  })
+}
+
+export function useUndoNoShowAppointment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => undoNoShowAppointment(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['appointments'] }),
   })
 }
