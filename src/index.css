@@ -2,6 +2,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  /* The app shell (App.tsx) is a fixed h-screen flex layout with its own internal
+     overflow-y-auto region - the outer document itself should never scroll. Without this,
+     a hidden file input (e.g. the document-upload dropzone) regaining focus after the native
+     OS file dialog closes can trigger the browser's own "scroll focused element into view"
+     behavior on html/body instead of our intended inner container, producing a second,
+     unstyled scrollbar and a blank area below the app. */
+  html, body, #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
   body {
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   }

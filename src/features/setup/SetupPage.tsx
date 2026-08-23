@@ -68,7 +68,7 @@ export function SetupPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
+      <div className="h-screen overflow-y-auto flex items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-8 w-full max-w-md space-y-4">
           <div className="text-green-500 text-4xl text-center">✓</div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">Practice Created</h1>
@@ -97,7 +97,7 @@ export function SetupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 py-10">
+    <div className="h-screen overflow-y-auto flex items-center justify-center bg-gray-50 dark:bg-gray-950 py-10">
       <form
         onSubmit={handleSubmit}
         className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm w-full max-w-lg p-8 space-y-6"
