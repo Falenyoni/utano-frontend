@@ -71,7 +71,7 @@ export function SetupPage() {
       <div className="h-screen overflow-y-auto flex items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-8 w-full max-w-md space-y-4">
           <div className="text-green-500 text-4xl text-center">✓</div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">Practice Created</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">Check your email</h1>
           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-sm space-y-3">
             <div>
               <span className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide">Practice</span>
@@ -83,13 +83,13 @@ export function SetupPage() {
             </div>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
-            The admin can now log in with their email and password.
+            We've sent a verification link to your email. Click it to activate your 30-day trial and sign in.
           </p>
           <button
             onClick={() => navigate('/login')}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-sm font-medium transition-colors"
           >
-            Go to Login
+            Go to Sign In
           </button>
         </div>
       </div>

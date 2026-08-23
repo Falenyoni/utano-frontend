@@ -34,7 +34,8 @@ export async function login(request: LoginRequest): Promise<LoginResponse> {
   })
 
   if (!response.ok) {
-    throw new Error('Invalid email or password')
+    const err = await response.json().catch(() => null)
+    throw new Error(err?.message ?? err?.detail ?? 'Invalid email or password')
   }
 
   return response.json()
@@ -93,5 +94,30 @@ export async function resetPassword(token: string, newPassword: string): Promise
   if (!response.ok) {
     const err = await response.json().catch(() => null)
     throw new Error(err?.message ?? err?.detail ?? 'This reset link is invalid or has expired.')
+  }
+}
+
+export async function verifyEmail(token: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/verify-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  })
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => null)
+    throw new Error(err?.message ?? err?.detail ?? 'This verification link is invalid or has expired.')
+  }
+}
+
+export async function resendVerification(email: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/resend-verification`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Something went wrong. Please try again.')
   }
 }

@@ -90,6 +90,9 @@ const ForgotPasswordPage = lazy(() =>
 const ResetPasswordPage = lazy(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
 )
+const VerifyEmailPage = lazy(() =>
+  import('@/features/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
+)
 const DispensaryPage = lazy(() =>
   import('@/features/dispensary/DispensaryPage').then((m) => ({ default: m.DispensaryPage })),
 )
@@ -136,6 +139,10 @@ export const router = createBrowserRouter([
   {
     path: '/reset-password',
     element: withSuspense(<ResetPasswordPage />),
+  },
+  {
+    path: '/verify-email',
+    element: withSuspense(<VerifyEmailPage />),
   },
   {
     path: '/setup',
