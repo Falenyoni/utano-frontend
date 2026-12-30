@@ -3,6 +3,7 @@ import { OCCUPATIONS } from '@/shared/constants/occupations'
 
 interface OccupationComboboxProps {
   value: string
+  id?: string
   onChange: (value: string) => void
   className?: string
   placeholder?: string
@@ -10,6 +11,7 @@ interface OccupationComboboxProps {
 
 export function OccupationCombobox({
   value,
+  id,
   onChange,
   className = '',
   placeholder = 'Type or search occupation…',
@@ -55,6 +57,7 @@ export function OccupationCombobox({
     <div ref={containerRef} className="relative">
       <input
         type="text"
+        id={id}
         value={query}
         onChange={handleInput}
         onFocus={() => setOpen(true)}

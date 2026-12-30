@@ -245,17 +245,17 @@ export function ServicePricingPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
               {CATEGORY_LABELS[cat]}
             </h2>
-            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="utano-table-frame bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+              <table aria-label="Service prices" className="utano-record-table w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60">
-                    <th className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Name</th>
-                    <th className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">NHRPL</th>
-                    <th className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">ICD-10</th>
-                    <th className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Auto-add for</th>
-                    <th className="text-right px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Price</th>
-                    <th className="text-center px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Status</th>
-                    <th className="px-4 py-2.5"></th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Name</th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">NHRPL</th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">ICD-10</th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Auto-add for</th>
+                    <th scope="col" className="text-right px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Price</th>
+                    <th scope="col" className="text-center px-4 py-2.5 font-medium text-gray-600 dark:text-gray-400">Status</th>
+                    <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">

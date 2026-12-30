@@ -146,15 +146,15 @@ export function ConsultationsPage() {
           </div>
 
           {/* Desktop table */}
-          <div className="hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="utano-table-frame hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+            <table aria-label="Consultations" className="utano-record-table w-full text-sm">
               <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500">Patient</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500">Doctor</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500">Diagnosis</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500">Status</th>
-                  <th className="px-4 py-2" />
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500">Patient</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500">Doctor</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500">Diagnosis</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500">Status</th>
+                  <th scope="col" className="px-4 py-2"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

@@ -26,7 +26,7 @@ export function PatientsPage() {
         />
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Patients</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -56,7 +56,8 @@ export function PatientsPage() {
         value={searchTerm}
         onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
         placeholder="Search by name or national ID..."
-        className="w-full max-w-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
+        aria-label="Search patients"
+        className="utano-field w-full max-w-sm rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
       />
 
       {isLoading && <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>}
@@ -88,20 +89,20 @@ export function PatientsPage() {
           </div>
 
           {/* Desktop table */}
-          <div className="hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="utano-table-frame hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+            <table aria-label="Patient records" className="utano-record-table w-full text-sm">
               <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Name</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Identifier</th>
-                  <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
-                  <th className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400"></th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Name</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Identifier</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
+                  <th scope="col" className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
                 {data.data.map((patient) => (
                   <tr key={patient.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
-                    <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{patient.fullName}</td>
+                    <td className="px-4 py-2 font-semibold text-gray-900 dark:text-gray-100">{patient.fullName}</td>
                     <td className="px-4 py-2 text-gray-600 dark:text-gray-400">
                       {patient.identifierType === 'Pending' ? 'Pending' : patient.identifierValue}
                     </td>
@@ -109,7 +110,7 @@ export function PatientsPage() {
                     <td className="px-4 py-2 text-right">
                       <Link
                         to={`/patients/${patient.id}`}
-                        className="inline-block text-sm text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-md px-3 py-1 hover:bg-blue-50 dark:hover:bg-blue-950"
+                        className="utano-row-action inline-block text-sm font-medium rounded-md px-3 py-1"
                       >
                         View
                       </Link>

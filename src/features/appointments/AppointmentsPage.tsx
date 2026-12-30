@@ -133,14 +133,14 @@ export function AppointmentsPage() {
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Appointments</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {data ? `${data.totalCount} appointment${data.totalCount !== 1 ? 's' : ''}` : 'Loading...'}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setShowImport(true)}
             className="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800">
             ↑ Import CSV
@@ -325,17 +325,17 @@ export function AppointmentsPage() {
 
       {/* List view — desktop table */}
       {effectiveView === 'list' && appointments.length > 0 && (
-        <div className="hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="utano-table-frame hidden sm:block bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+          <table aria-label="Appointments" className="utano-record-table w-full text-sm">
             <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
               <tr>
-                {onlyOverdue && <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Date</th>}
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Time</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Patient</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Doctor</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Type</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
-                <th className="px-4 py-2" />
+                {onlyOverdue && <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Date</th>}
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Time</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Patient</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Doctor</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Type</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
+                <th scope="col" className="px-4 py-2"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -349,7 +349,7 @@ export function AppointmentsPage() {
                     <td className="px-4 py-2 text-gray-700 dark:text-gray-300 whitespace-nowrap">
                       {appt.startTime.slice(0, 5)} – {appt.endTime.slice(0, 5)}
                     </td>
-                    <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{appt.patientName}</td>
+                    <td className="px-4 py-2 font-semibold text-gray-900 dark:text-gray-100">{appt.patientName}</td>
                     <td className="px-4 py-2 text-gray-600 dark:text-gray-400">{appt.doctorName}</td>
                     <td className="px-4 py-2 text-gray-600 dark:text-gray-400">{appt.type}</td>
                     <td className="px-4 py-2">

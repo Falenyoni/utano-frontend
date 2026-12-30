@@ -85,14 +85,14 @@ export function PatientVisitsPage() {
             </ul>
 
             {/* Desktop table */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="utano-table-frame hidden sm:block overflow-x-auto">
+              <table aria-label="Patient visits" className="utano-record-table w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                    <th className="px-4 py-3 font-medium">Date</th>
-                    <th className="px-4 py-3 font-medium">Doctor</th>
-                    <th className="px-4 py-3 font-medium">Diagnosis</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Date</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Doctor</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Diagnosis</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody>

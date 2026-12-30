@@ -122,7 +122,7 @@ export function NewAppointmentModal({ onClose, prefill = null }: Props) {
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Schedule a new appointment</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="utano-capture-form space-y-5">
         {/* Patient */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Patient</label>
@@ -282,7 +282,7 @@ export function NewAppointmentModal({ onClose, prefill = null }: Props) {
 
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3">
+        <div className="utano-capture-actions flex flex-col-reverse sm:flex-row gap-3">
           <button type="button" onClick={onClose}
             className="w-full sm:w-auto px-4 py-2 text-sm text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800">
             Cancel

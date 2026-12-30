@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
-const widths = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl' } as const
+const widths = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', '2xl': 'max-w-2xl' } as const
 interface ModalBackdropProps {
   onClose: () => void
   children: ReactNode
@@ -21,8 +21,8 @@ export function ModalBackdrop({ onClose, children, maxWidth = 'md', closeOnBackd
   return createPortal(
     <dialog ref={ref} aria-label="Utano dialog" onCancel={e => { e.preventDefault(); if (closeOnBackdropClick) onClose() }}
       onClick={e => { if (closeOnBackdropClick && e.target === e.currentTarget) onClose() }}
-      className={'fixed inset-0 m-auto w-[calc(100%-2rem)] ' + widths[maxWidth] + ' max-h-[90dvh] rounded-xl border border-[var(--utano-border)] bg-[var(--utano-surface)] text-[var(--utano-text)] p-0 shadow-xl backdrop:bg-black/50'}>
-      <div className="relative p-4 sm:p-6 space-y-4">
+      className={'utano-capture-dialog fixed inset-0 m-auto w-[calc(100%-2rem)] ' + widths[maxWidth] + ' max-h-[90dvh] rounded-xl border border-[var(--utano-border)] bg-[var(--utano-surface)] text-[var(--utano-text)] p-0 shadow-xl backdrop:bg-black/50'}>
+      <div className="utano-dialog-body relative p-4 sm:p-6 space-y-4">
         <button type="button" onClick={onClose} aria-label="Close dialog" className="icon-button absolute top-2 right-2"><X size={20} /></button>
         {children}
       </div>

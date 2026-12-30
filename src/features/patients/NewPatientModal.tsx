@@ -39,54 +39,54 @@ export function NewPatientModal() {
     })
   }
 
-  const errorClass = 'text-xs text-red-600 dark:text-red-400 mt-1'
+  const errorClass = 'utano-field-error text-xs text-red-600 dark:text-red-400 mt-1'
 
   return (
-    <ModalBackdrop onClose={() => navigate('/patients')} maxWidth="xl">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Register New Patient</h2>
+    <ModalBackdrop onClose={() => navigate('/patients')} maxWidth="2xl">
+      <div className="utano-capture-heading"><h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Register patient</h2><p className="text-sm utano-subtle">Fields marked with an asterisk are required.</p></div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="utano-capture-form space-y-5">
+        <section className="utano-capture-section bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Personal Details</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>First Name</label>
-              <input {...register('firstName')} className={inputClass} />
-              {errors.firstName && <p className={errorClass}>{errors.firstName.message}</p>}
+              <label htmlFor="patient-firstName" className={labelClass}>First Name <span className="utano-required" aria-hidden="true">*</span></label>
+              <input id="patient-firstName" aria-required="true" aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'patient-firstName-error' : undefined} {...register('firstName')} className={inputClass} />
+              {errors.firstName && <p id="patient-firstName-error" className={errorClass}>{errors.firstName.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Last Name</label>
-              <input {...register('lastName')} className={inputClass} />
-              {errors.lastName && <p className={errorClass}>{errors.lastName.message}</p>}
+              <label htmlFor="patient-lastName" className={labelClass}>Last Name <span className="utano-required" aria-hidden="true">*</span></label>
+              <input id="patient-lastName" aria-required="true" aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'patient-lastName-error' : undefined} {...register('lastName')} className={inputClass} />
+              {errors.lastName && <p id="patient-lastName-error" className={errorClass}>{errors.lastName.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Middle Name</label>
-              <input {...register('middleName')} className={inputClass} />
+              <label htmlFor="patient-middleName" className={labelClass}>Middle Name</label>
+              <input id="patient-middleName" {...register('middleName')} className={inputClass} />
             </div>
 
             <div>
-              <label className={labelClass}>Date of Birth</label>
-              <input type="date" {...register('dateOfBirth')} className={inputClass} />
-              {errors.dateOfBirth && <p className={errorClass}>{errors.dateOfBirth.message}</p>}
+              <label htmlFor="patient-dateOfBirth" className={labelClass}>Date of Birth <span className="utano-required" aria-hidden="true">*</span></label>
+              <input type="date" id="patient-dateOfBirth" aria-required="true" aria-invalid={Boolean(errors.dateOfBirth)} aria-describedby={errors.dateOfBirth ? 'patient-dateOfBirth-error' : undefined} {...register('dateOfBirth')} className={inputClass} />
+              {errors.dateOfBirth && <p id="patient-dateOfBirth-error" className={errorClass}>{errors.dateOfBirth.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Gender</label>
-              <select {...register('gender')} className={inputClass}>
+              <label htmlFor="patient-gender" className={labelClass}>Gender <span className="utano-required" aria-hidden="true">*</span></label>
+              <select id="patient-gender" aria-required="true" aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'patient-gender-error' : undefined} {...register('gender')} className={inputClass}>
                 <option value="">Select...</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.gender && <p className={errorClass}>{errors.gender.message}</p>}
+              {errors.gender && <p id="patient-gender-error" className={errorClass}>{errors.gender.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Identifier Type</label>
-              <select {...register('identifierType')} className={inputClass}>
+              <label htmlFor="patient-identifierType" className={labelClass}>Identifier Type <span className="utano-required" aria-hidden="true">*</span></label>
+              <select id="patient-identifierType" aria-required="true" {...register('identifierType')} className={inputClass}>
                 <option value="NationalId">National ID</option>
                 <option value="Passport">Passport</option>
                 <option value="Pending">Pending (none available yet)</option>
@@ -94,25 +94,28 @@ export function NewPatientModal() {
             </div>
 
             <div>
-              <label className={labelClass}>
+              <label htmlFor="patient-identifierValue" className={labelClass}>
                 {identifierType === 'Passport' ? 'Passport Number' : 'National ID Number'}
+                {identifierType !== 'Pending' && <span className="utano-required" aria-hidden="true"> *</span>}
               </label>
               <input
+                id="patient-identifierValue" aria-required={identifierType !== 'Pending'} aria-invalid={Boolean(errors.identifierValue)} aria-describedby={errors.identifierValue ? 'patient-identifierValue-error' : undefined}
                 {...register('identifierValue')}
                 disabled={identifierType === 'Pending'}
                 className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
                 placeholder={identifierType === 'Pending' ? 'Not required' : undefined}
               />
-              {errors.identifierValue && <p className={errorClass}>{errors.identifierValue.message}</p>}
+              {errors.identifierValue && <p id="patient-identifierValue-error" className={errorClass}>{errors.identifierValue.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Occupation</label>
+              <label htmlFor="patient-occupation" className={labelClass}>Occupation</label>
               <Controller
                 name="occupation"
                 control={control}
                 render={({ field }) => (
                   <OccupationCombobox
+                    id="patient-occupation"
                     value={field.value ?? ''}
                     onChange={field.onChange}
                     className={inputClass}
@@ -123,65 +126,65 @@ export function NewPatientModal() {
           </div>
         </section>
 
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+        <section className="utano-capture-section bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Contact</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Phone Number</label>
-              <input {...register('contact.phoneNumber')} className={inputClass} />
+              <label htmlFor="patient-contact-phoneNumber" className={labelClass}>Phone Number <span className="utano-required" aria-hidden="true">*</span></label>
+              <input id="patient-contact-phoneNumber" aria-required="true" aria-invalid={Boolean(errors.contact?.phoneNumber)} aria-describedby={errors.contact?.phoneNumber ? 'patient-contact-phoneNumber-error' : undefined} {...register('contact.phoneNumber')} className={inputClass} />
               {errors.contact?.phoneNumber && (
-                <p className={errorClass}>{errors.contact.phoneNumber.message}</p>
+                <p id="patient-contact-phoneNumber-error" className={errorClass}>{errors.contact.phoneNumber.message}</p>
               )}
             </div>
 
             <div>
-              <label className={labelClass}>Email</label>
-              <input {...register('contact.email')} className={inputClass} />
-              {errors.contact?.email && <p className={errorClass}>{errors.contact.email.message}</p>}
+              <label htmlFor="patient-contact-email" className={labelClass}>Email</label>
+              <input id="patient-contact-email" aria-invalid={Boolean(errors.contact?.email)} aria-describedby={errors.contact?.email ? 'patient-contact-email-error' : undefined} {...register('contact.email')} className={inputClass} />
+              {errors.contact?.email && <p id="patient-contact-email-error" className={errorClass}>{errors.contact.email.message}</p>}
             </div>
           </div>
         </section>
 
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+        <section className="utano-capture-section bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Address</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Street</label>
-              <input {...register('address.street')} className={inputClass} />
-              {errors.address?.street && <p className={errorClass}>{errors.address.street.message}</p>}
+              <label htmlFor="patient-address-street" className={labelClass}>Street <span className="utano-required" aria-hidden="true">*</span></label>
+              <input id="patient-address-street" aria-required="true" aria-invalid={Boolean(errors.address?.street)} aria-describedby={errors.address?.street ? 'patient-address-street-error' : undefined} {...register('address.street')} className={inputClass} />
+              {errors.address?.street && <p id="patient-address-street-error" className={errorClass}>{errors.address.street.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Suburb</label>
-              <input {...register('address.suburb')} className={inputClass} />
+              <label htmlFor="patient-address-suburb" className={labelClass}>Suburb</label>
+              <input id="patient-address-suburb" {...register('address.suburb')} className={inputClass} />
             </div>
 
             <div>
-              <label className={labelClass}>City</label>
-              <input {...register('address.city')} className={inputClass} />
-              {errors.address?.city && <p className={errorClass}>{errors.address.city.message}</p>}
+              <label htmlFor="patient-address-city" className={labelClass}>City <span className="utano-required" aria-hidden="true">*</span></label>
+              <input id="patient-address-city" aria-required="true" aria-invalid={Boolean(errors.address?.city)} aria-describedby={errors.address?.city ? 'patient-address-city-error' : undefined} {...register('address.city')} className={inputClass} />
+              {errors.address?.city && <p id="patient-address-city-error" className={errorClass}>{errors.address.city.message}</p>}
             </div>
 
             <div>
-              <label className={labelClass}>Country</label>
-              <select {...register('address.country')} className={inputClass}>
+              <label htmlFor="patient-address-country" className={labelClass}>Country <span className="utano-required" aria-hidden="true">*</span></label>
+              <select id="patient-address-country" aria-required="true" aria-invalid={Boolean(errors.address?.country)} aria-describedby={errors.address?.country ? 'patient-address-country-error' : undefined} {...register('address.country')} className={inputClass}>
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
-              {errors.address?.country && <p className={errorClass}>{errors.address.country.message}</p>}
+              {errors.address?.country && <p id="patient-address-country-error" className={errorClass}>{errors.address.country.message}</p>}
             </div>
           </div>
         </section>
 
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+        <section className="utano-capture-section bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Medical Aid (optional)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Scheme</label>
-              <select {...register('medicalAidId')} className={inputClass}>
+              <label htmlFor="patient-medicalAidId" className={labelClass}>Scheme</label>
+              <select id="patient-medicalAidId" {...register('medicalAidId')} className={inputClass}>
                 <option value="">None</option>
                 {medicalAids?.filter((a) => a.isActive).map((aid) => (
                   <option key={aid.id} value={aid.id}>{aid.name}</option>
@@ -189,18 +192,18 @@ export function NewPatientModal() {
               </select>
             </div>
             <div>
-              <label className={labelClass}>Membership Number</label>
-              <input {...register('medicalAidNumber')} placeholder="e.g. PSM123456" className={inputClass} />
+              <label htmlFor="patient-medicalAidNumber" className={labelClass}>Membership Number</label>
+              <input id="patient-medicalAidNumber" {...register('medicalAidNumber')} placeholder="e.g. PSM123456" className={inputClass} />
             </div>
           </div>
         </section>
 
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+        <section className="utano-capture-section bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Medical History (optional)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Blood Group</label>
-              <select {...register('bloodGroup')} className={inputClass}>
+              <label htmlFor="patient-bloodGroup" className={labelClass}>Blood Group</label>
+              <select id="patient-bloodGroup" {...register('bloodGroup')} className={inputClass}>
                 <option value="">Unknown</option>
                 {BLOOD_GROUPS.map((bg) => (
                   <option key={bg} value={bg}>{BLOOD_GROUP_LABELS[bg]}</option>
@@ -209,18 +212,18 @@ export function NewPatientModal() {
             </div>
           </div>
           <div>
-            <label className={labelClass}>Allergies</label>
+            <label htmlFor="patient-allergies" className={labelClass}>Allergies</label>
             <textarea
-              {...register('allergies')}
+              id="patient-allergies" {...register('allergies')}
               rows={2}
               placeholder="e.g. Penicillin, Aspirin"
               className={inputClass}
             />
           </div>
           <div>
-            <label className={labelClass}>Chronic Conditions</label>
+            <label htmlFor="patient-chronicConditions" className={labelClass}>Chronic Conditions</label>
             <textarea
-              {...register('chronicConditions')}
+              id="patient-chronicConditions" {...register('chronicConditions')}
               rows={2}
               placeholder="e.g. Hypertension, Diabetes Type 2"
               className={inputClass}
@@ -234,7 +237,7 @@ export function NewPatientModal() {
           </div>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3">
+        <div className="utano-capture-actions flex flex-col-reverse sm:flex-row gap-3">
           <button
             type="button"
             onClick={() => navigate('/patients')}
