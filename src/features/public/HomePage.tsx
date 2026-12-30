@@ -133,7 +133,7 @@ export function HomePage() {
         </section>
 
         <section id="workflow" className="home-section home-container home-workflow">
-          <div className="home-workflow-photo"><img src="/clinic-team.webp" alt="Two clinic team members working together at a reception desk" loading="lazy" decoding="async"/></div>
+          <div className="home-workflow-photo"><img src="/utano-team-7d4c6cff.webp" alt="Two clinic team members working together at a reception desk" loading="lazy" decoding="async"/></div>
           <div>
             <h2>From arrival to follow-up.</h2>
             <p className="home-section-description">Help your team coordinate the patient journey with the tools each person needs.</p>

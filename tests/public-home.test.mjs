@@ -1,16 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { publicSlides, moveSlide } from '../src/features/public/homeContent.ts'
 import { matchRoutes } from 'react-router'
 import { createServer } from 'vite'
 
 test('manual carousel wraps both directions', () => {
-  assert.equal(publicSlides.length, 3)
-  assert.equal(moveSlide(0, -1), 2)
-  assert.equal(moveSlide(2, 1), 0)
-  assert.equal(moveSlide(1, 1), 2)
+  assert.equal(publicSlides.length, 2)
+  assert.equal(moveSlide(0, -1), 1)
+  assert.equal(moveSlide(1, 1), 0)
+  assert.equal(moveSlide(0, 1), 1)
   assert.equal(moveSlide(0, 1, 0), 0)
+})
+
+test('legacy carousel asset URLs are retired and only reviewed clinic imagery is included', () => {
+  assert.deepEqual(publicSlides.map(slide => slide.image), [
+    '/utano-consultation-943c5abb.webp',
+    '/utano-team-7d4c6cff.webp',
+  ])
+  for (const file of ['clinic-welcome.webp', 'clinic-consultation.webp', 'clinic-team.webp']) {
+    assert.equal(existsSync(new URL('../public/' + file, import.meta.url)), false)
+  }
 })
 
 test('all carousel images are distinct static WebP assets, not animated WebPs', () => {
