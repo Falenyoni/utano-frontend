@@ -205,7 +205,7 @@ export default function StockItemDetailPage() {
                 <button type="button" onClick={() => setShowAdjust(false)}
                   className="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Cancel</button>
                 <button type="submit" disabled={adjustMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {adjustMutation.isPending ? 'Saving...' : 'Adjust'}
                 </button>
               </div>

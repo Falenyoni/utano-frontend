@@ -64,7 +64,7 @@ export function PaywallScreen({ children }: { children: React.ReactNode }) {
 
         <a
           href="mailto:support@utano.app?subject=Subscription%20Enquiry"
-          className="block w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-sm font-medium transition-colors"
+          className="block w-full utano-primary utano-primary-hover text-white rounded-lg py-2.5 text-sm font-medium transition-colors"
         >
           Contact Us to Subscribe
         </a>

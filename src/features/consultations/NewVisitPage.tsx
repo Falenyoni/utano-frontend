@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState, useRef, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router'
 import { useOpenVisit } from './useVisits'
@@ -7,7 +8,7 @@ import { SPECIALTIES } from '@/shared/constants/specialties'
 import { inputClass, labelClass } from '@/shared/constants/formStyles'
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 interface PrefillState {
@@ -191,7 +192,7 @@ export function NewVisitPage() {
           <button
             type="submit"
             disabled={openVisit.isPending}
-            className="w-full sm:w-auto bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="w-full sm:w-auto utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover disabled:opacity-50"
           >
             {openVisit.isPending ? 'Opening...' : 'Open Visit'}
           </button>

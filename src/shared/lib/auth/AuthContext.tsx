@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { applyBrandingVars } from '@/shared/lib/branding/colors'
 import { queryClient } from '@/app/queryClient'
 
 export interface User {
@@ -16,10 +17,6 @@ export interface User {
   subscriptionTier: string
   subscriptionStatus: string
   trialEndsAt?: string | null
-}
-
-function applyBrandingVars(primaryColor?: string | null) {
-  document.documentElement.style.setProperty('--color-primary', primaryColor || '#3b82f6')
 }
 
 export interface LoginResponse extends User {
@@ -84,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
     const stored = getStoredAuth()
     // Apply saved branding once on initialisation (safe side-effect in lazy initializer)
-    if (stored?.user?.primaryColor) applyBrandingVars(stored.user.primaryColor)
+    applyBrandingVars(stored?.user?.primaryColor)
     return stored?.user ?? null
   })
 

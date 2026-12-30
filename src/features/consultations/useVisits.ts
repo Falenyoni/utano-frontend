@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getVisits, getVisitById, openVisit, updateVisit, triageVisit, completeVisit, type OpenVisitRequest, type UpdateVisitRequest, type TriageVisitRequest } from './visitsApi'
 
-export function useVisits(params: { patientId?: string; doctorId?: string; date?: string; page?: number; pageSize?: number }) {
-  return useQuery({ queryKey: ['visits', params], queryFn: () => getVisits(params) })
+export function useVisits(params: { patientId?: string; doctorId?: string; date?: string; page?: number; pageSize?: number }, options?: { enabled?: boolean }) {
+  return useQuery({ queryKey: ['visits', params], queryFn: () => getVisits(params), enabled: options?.enabled ?? true })
 }
 
 export function useVisit(id: string) {

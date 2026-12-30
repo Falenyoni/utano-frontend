@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useAppointments, useCancelAppointment, useCheckInAppointment, useUndoNoShowAppointment, useRescheduleAppointment, useReassignAppointment, useDoctors } from './useAppointments'
@@ -24,7 +25,7 @@ const ALL_STATUSES = ['Scheduled', 'Confirmed', 'CheckedIn', 'InProgress', 'Comp
 type ViewMode = 'list' | 'grid'
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function nowHHMM() {
@@ -149,7 +150,7 @@ export function AppointmentsPage() {
             + Walk-in
           </button>
           <button onClick={() => setNewAppointmentState({})}
-            className="inline-block bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700">
+            className="inline-block utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover">
             + Book Appointment
           </button>
         </div>
@@ -199,7 +200,7 @@ export function AppointmentsPage() {
               onClick={() => setView('list')}
               className={`px-3 py-1.5 font-medium transition-colors ${
                 view === 'list'
-                  ? 'bg-blue-600 text-white'
+                  ? 'utano-primary text-white'
                   : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
               }`}
             >
@@ -209,7 +210,7 @@ export function AppointmentsPage() {
               onClick={() => setView('grid')}
               className={`px-3 py-1.5 font-medium border-l border-gray-300 dark:border-gray-700 transition-colors ${
                 view === 'grid'
-                  ? 'bg-blue-600 text-white'
+                  ? 'utano-primary text-white'
                   : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
               }`}
             >
@@ -466,7 +467,7 @@ export function AppointmentsPage() {
               </button>
               <button onClick={handleReschedule}
                 disabled={!newDate || !newStartTime || !newEndTime || rescheduleMutation.isPending}
-                className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50 disabled:cursor-not-allowed">
                 {rescheduleMutation.isPending ? 'Saving...' : 'Confirm Reschedule'}
               </button>
             </div>

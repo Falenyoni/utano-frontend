@@ -106,7 +106,7 @@ function UploadDocumentModal({
           <button
             type="submit"
             disabled={upload.isPending}
-            className="px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+            className="px-4 py-1.5 text-sm font-medium utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50"
           >
             {upload.isPending ? 'Uploading…' : 'Upload'}
           </button>

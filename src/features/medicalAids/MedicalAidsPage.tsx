@@ -43,7 +43,7 @@ function AddSchemeModal({ onClose }: { onClose: () => void }) {
               Cancel
             </button>
             <button type="submit" disabled={addMutation.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
+              className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50">
               {addMutation.isPending ? 'Adding...' : 'Add Scheme'}
             </button>
           </div>
@@ -92,7 +92,7 @@ function EditSchemeModal({ aid, onClose }: { aid: MedicalAid; onClose: () => voi
               Cancel
             </button>
             <button type="submit" disabled={updateMutation.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
+              className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50">
               {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
@@ -123,7 +123,7 @@ export function MedicalAidsPage() {
         </div>
         <button
           onClick={() => setShowAdd(true)}
-          className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700"
+          className="utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover"
         >
           + Add Scheme
         </button>

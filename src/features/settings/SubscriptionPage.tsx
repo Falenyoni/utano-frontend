@@ -156,7 +156,7 @@ function PlanCard({
       }`}
     >
       {highlight && (
-        <span className="absolute top-4 right-4 text-xs font-semibold bg-blue-600 text-white px-2 py-0.5 rounded-full">
+        <span className="absolute top-4 right-4 text-xs font-semibold utano-primary text-white px-2 py-0.5 rounded-full">
           Recommended
         </span>
       )}

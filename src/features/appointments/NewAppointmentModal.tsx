@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState } from 'react'
 import { useBookAppointment, useDoctors } from './useAppointments'
 import { useAvailableSlots } from './useScheduling'
@@ -15,7 +16,7 @@ const APPOINTMENT_TYPES = [
 ]
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function nowHHMM() {
@@ -250,7 +251,7 @@ export function NewAppointmentModal({ onClose, prefill = null }: Props) {
                           unavailable
                             ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-200 dark:border-gray-700 cursor-not-allowed line-through'
                             : isSelected
-                            ? 'bg-blue-600 text-white border-blue-600'
+                            ? 'utano-primary text-white border-blue-600'
                             : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950',
                         ].join(' ')}
                       >
@@ -287,7 +288,7 @@ export function NewAppointmentModal({ onClose, prefill = null }: Props) {
             Cancel
           </button>
           <button type="submit" disabled={bookMutation.isPending}
-            className="w-full sm:w-auto px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+            className="w-full sm:w-auto px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50 disabled:cursor-not-allowed">
             {bookMutation.isPending ? 'Booking...' : 'Book Appointment'}
           </button>
         </div>

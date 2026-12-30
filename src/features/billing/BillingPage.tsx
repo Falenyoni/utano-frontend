@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { useInvoices, useCreateInvoice } from './useBilling'
@@ -21,19 +22,19 @@ function formatCurrency(v: number) {
 }
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function firstOfMonth(offsetMonths = 0) {
   const d = new Date()
   d.setMonth(d.getMonth() + offsetMonths, 1)
-  return d.toISOString().split('T')[0]
+  return localDateISO(d)
 }
 
 function lastDayOfPrevMonth() {
   const d = new Date()
   d.setDate(0)
-  return d.toISOString().split('T')[0]
+  return localDateISO(d)
 }
 
 function firstOfYear() {
@@ -164,7 +165,7 @@ function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; onCreate
             <button
               type="submit"
               disabled={!selectedPatientId || createInvoice.isPending}
-              className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {createInvoice.isPending ? 'Creating...' : 'Create Invoice'}
             </button>
@@ -203,7 +204,7 @@ export function BillingPage() {
   }
 
   const { hasPermission } = useAuth()
-  const { data, isLoading } = useInvoices({ patientName, status, dateFrom, dateTo, outstanding: outstandingOnly, page, pageSize: 20 })
+  const { data, isLoading, isError, refetch } = useInvoices({ patientName, status, dateFrom, dateTo, outstanding: outstandingOnly, page, pageSize: 20 })
   const invoices = data?.data ?? []
 
   const totalOutstanding = invoices.reduce(
@@ -215,7 +216,7 @@ export function BillingPage() {
       {showNewInvoice && <NewInvoiceModal onClose={() => setShowNewInvoice(false)} onCreated={(id) => setSelectedInvoiceId(id)} />}
       {selectedInvoiceId && <InvoiceDetailModal invoiceId={selectedInvoiceId} onClose={() => setSelectedInvoiceId(null)} />}
 
-      <div className="flex items-center justify-between">
+      <div className="utano-card p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Billing</h1>
           {data && data.totalCount > 0 && (
@@ -227,14 +228,14 @@ export function BillingPage() {
         <div className="flex items-center gap-4">
           {totalOutstanding > 0 && (
             <div className="text-right">
-              <p className="text-xs text-gray-400 dark:text-gray-500">Outstanding (this view)</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Outstanding on this page</p>
               <p className="text-lg font-bold text-red-600 dark:text-red-400">{formatCurrency(totalOutstanding)}</p>
             </div>
           )}
           {hasPermission('billing.manage') && (
             <button
               onClick={() => setShowNewInvoice(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 text-sm font-medium"
+              className="utano-primary utano-primary-hover text-white rounded-lg px-4 py-2 text-sm font-medium"
             >
               + New Invoice
             </button>
@@ -295,11 +296,13 @@ export function BillingPage() {
         )}
       </div>
 
+      {isError && <div role="alert" className="utano-card p-4 text-sm text-red-600 dark:text-red-400">Unable to load invoices. <button onClick={() => void refetch()} className="underline">Retry</button></div>}
+      {!isError && !isLoading && invoices.length === 0 && <p className="sm:hidden utano-card p-6 text-sm utano-subtle text-center">No invoices found.</p>}
       {/* Mobile cards */}
       {!isLoading && invoices.length > 0 && (
         <div className="sm:hidden space-y-2">
           {invoices.map((inv) => {
-            const today = new Date().toISOString().slice(0, 10)
+            const today = localDateISO()
             const isOverdue = inv.status !== 'Paid' && inv.status !== 'Void' && inv.dueDate < today
             return (
               <button key={inv.id} onClick={() => setSelectedInvoiceId(inv.id)}
@@ -346,11 +349,11 @@ export function BillingPage() {
             {isLoading && (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">Loading...</td></tr>
             )}
-            {!isLoading && invoices.length === 0 && (
+            {!isError && !isLoading && invoices.length === 0 && (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">No invoices found</td></tr>
             )}
             {invoices.map((inv) => {
-              const today = new Date().toISOString().slice(0, 10)
+              const today = localDateISO()
               const isOverdue = inv.status !== 'Paid' && inv.status !== 'Void' && inv.dueDate < today
               return (
                 <tr key={inv.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800">

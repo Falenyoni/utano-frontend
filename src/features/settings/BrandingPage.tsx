@@ -2,10 +2,11 @@ import { useState, useEffect, type ChangeEvent } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getBranding, updateBranding as updateBrandingApi } from './rbacApi'
 import { uploadLogo } from '@/shared/lib/files/filesApi'
+import { DEFAULT_PRIMARY, accessiblePrimary } from '@/shared/lib/branding/colors'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 
 const PRESET_COLORS = [
-  '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#ef4444',
+  DEFAULT_PRIMARY, '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#ef4444',
   '#f97316', '#eab308', '#22c55e', '#14b8a6', '#0ea5e9',
   '#1d4ed8', '#111827',
 ]
@@ -16,7 +17,8 @@ export function BrandingPage() {
 
   const { data: branding } = useQuery({ queryKey: ['branding'], queryFn: getBranding })
 
-  const [primaryColor, setPrimaryColor] = useState(user?.primaryColor ?? '#3b82f6')
+  const [primaryColor, setPrimaryColor] = useState(user?.primaryColor ?? DEFAULT_PRIMARY)
+  const previewColor = accessiblePrimary(primaryColor)
   const [logoPreview, setLogoPreview] = useState<string | null>(user?.logoUrl ?? null)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [clearLogo, setClearLogo] = useState(false)
@@ -84,7 +86,7 @@ export function BrandingPage() {
                 <img
                   src={logoPreview}
                   alt="Logo"
-                  className="h-20 w-20 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-700"
+                  className="h-20 w-20 rounded-lg object-contain ring-2 ring-gray-200 dark:ring-gray-700"
                 />
               ) : (
                 <div className="h-20 w-20 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
@@ -127,6 +129,8 @@ export function BrandingPage() {
             {PRESET_COLORS.map((c) => (
               <button
                 key={c}
+                aria-label={c}
+                aria-pressed={primaryColor.toLowerCase() === c.toLowerCase()}
                 onClick={() => setPrimaryColor(c)}
                 className={`w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${
                   primaryColor === c ? 'border-gray-900 dark:border-white scale-110' : 'border-transparent'
@@ -139,18 +143,19 @@ export function BrandingPage() {
               value={primaryColor}
               onChange={(e) => setPrimaryColor(e.target.value)}
               className="w-7 h-7 rounded-full cursor-pointer border border-gray-300 dark:border-gray-600 p-0.5 bg-transparent"
+              aria-label="Custom colour"
               title="Custom colour"
             />
           </div>
           <p className="text-xs text-gray-400">
-            Selected: <code className="font-mono">{primaryColor}</code>
+            Selected: <code className="font-mono">{primaryColor}</code>{previewColor.toLowerCase() !== primaryColor.toLowerCase() && <span className="block mt-1">Action buttons use a darker shade for readable white text.</span>}
           </p>
         </div>
 
         {/* Preview */}
         <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800">
-            Preview — Sidebar header
+            Practice appearance preview
           </div>
           <div className="p-4 space-y-4 bg-white dark:bg-gray-900">
             <div className="flex flex-col items-center gap-1.5 py-3 px-4 border border-gray-100 dark:border-gray-800 rounded-lg">
@@ -158,12 +163,12 @@ export function BrandingPage() {
                 <img
                   src={logoPreview}
                   alt="Logo preview"
-                  className="h-12 w-12 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-700"
+                  className="h-12 w-12 rounded-lg object-contain ring-2 ring-gray-200 dark:ring-gray-700"
                 />
               ) : (
                 <div
                   className="h-12 w-12 rounded-full flex items-center justify-center text-white text-lg font-bold"
-                  style={{ background: primaryColor }}
+                  style={{ background: previewColor }}
                 >
                   {user?.practiceName?.[0]?.toUpperCase() ?? 'U'}
                 </div>
@@ -175,19 +180,19 @@ export function BrandingPage() {
             <div className="flex gap-2">
               <button
                 className="px-3 py-1.5 rounded-lg text-sm font-medium text-white"
-                style={{ background: primaryColor }}
+                style={{ background: previewColor }}
               >
                 Primary button
               </button>
               <button
-                className="px-3 py-1.5 rounded-lg text-sm font-medium border"
-                style={{ borderColor: primaryColor, color: primaryColor }}
+                className="px-3 py-1.5 rounded-lg text-sm font-medium border text-gray-800 dark:text-gray-200"
+                style={{ borderColor: previewColor }}
               >
                 Outline button
               </button>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="w-2 h-2 rounded-full" style={{ background: primaryColor }} />
+              <span className="w-2 h-2 rounded-full" style={{ background: previewColor }} />
               <span className="text-gray-700 dark:text-gray-300">Active nav item</span>
             </div>
           </div>
@@ -198,14 +203,14 @@ export function BrandingPage() {
             onClick={() => save.mutate()}
             disabled={save.isPending}
             className="px-5 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-50"
-            style={{ background: primaryColor }}
+            style={{ background: previewColor }}
           >
             {save.isPending ? 'Saving…' : 'Save Branding'}
           </button>
           {save.isError && <p className="text-xs text-red-500">{String(save.error)}</p>}
           {save.isSuccess && (
             <p className="text-xs text-green-600 dark:text-green-400">
-              Branding saved — changes apply immediately.
+              Branding saved. Changes apply immediately.
             </p>
           )}
         </div>

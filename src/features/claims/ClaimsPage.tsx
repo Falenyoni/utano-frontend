@@ -78,7 +78,7 @@ function SubmitClaimModal({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50"
             >
               {mutation.isPending ? 'Submitting...' : 'Submit'}
             </button>
@@ -170,7 +170,7 @@ export function ClaimsPage() {
               onClick={() => { setStatusFilter(s); setPage(1) }}
               className={`px-3 py-1.5 text-xs rounded-md font-medium ${
                 statusFilter === s
-                  ? 'bg-blue-600 text-white'
+                  ? 'utano-primary text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >

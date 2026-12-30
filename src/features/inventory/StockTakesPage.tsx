@@ -51,7 +51,7 @@ export function StockTakesPage() {
         {canManage && (
           <button
             onClick={() => { setShowStart(true); setError(''); setScope(''); setNotes('') }}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
+            className="utano-primary text-white px-4 py-2 rounded-lg text-sm font-medium utano-primary-hover"
           >
             + Start Stock Take
           </button>
@@ -137,7 +137,7 @@ export function StockTakesPage() {
                   Cancel
                 </button>
                 <button type="submit" disabled={startMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {startMutation.isPending ? 'Starting...' : 'Start'}
                 </button>
               </div>

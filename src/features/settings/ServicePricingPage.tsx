@@ -167,7 +167,7 @@ function ServiceItemModal({
           <button
             onClick={() => onSave(form)}
             disabled={saving || !form.name.trim() || form.defaultPrice < 0}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-md font-medium"
+            className="px-4 py-2 text-sm utano-primary utano-primary-hover disabled:opacity-50 text-white rounded-md font-medium"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>
@@ -227,7 +227,7 @@ export function ServicePricingPage() {
         </div>
         <button
           onClick={() => { setSaveError(null); setModal('add') }}
-          className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium"
+          className="text-sm utano-primary utano-primary-hover text-white px-4 py-2 rounded-md font-medium"
         >
           + Add item
         </button>

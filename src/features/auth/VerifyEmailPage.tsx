@@ -48,7 +48,7 @@ export function VerifyEmailPage() {
             </div>
             <Link
               to="/login"
-              className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-sm font-medium transition-colors"
+              className="block w-full text-center utano-primary utano-primary-hover text-white rounded-lg py-2.5 text-sm font-medium transition-colors"
             >
               Go to Sign In
             </Link>
@@ -74,14 +74,14 @@ export function VerifyEmailPage() {
                   type="email"
                   value={resendEmail}
                   onChange={(e) => setResendEmail(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
                   placeholder="admin@practice.co.zw"
                   required
                 />
                 <button
                   type="submit"
                   disabled={isResending}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full utano-primary utano-primary-hover text-white rounded-lg py-2.5 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isResending ? 'Sending…' : 'Resend verification link'}
                 </button>

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router'
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate, useBlocker } from 'react-router'
 import { useVisit, useTriageVisit, useUpdateVisit, useCompleteVisit } from './useVisits'
 import { usePrescriptions, useAddPrescription, useRemovePrescription } from './usePrescriptions'
 import { useStockItems } from '@/features/inventory/useInventory'
@@ -316,7 +316,7 @@ function AddPrescriptionModal({ visitId, onClose }: { visitId: string; onClose: 
 
         <div className="flex gap-3 pt-1">
           <button type="submit" disabled={addPrescription.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">
+            className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">
             {addPrescription.isPending ? 'Adding...' : 'Add Prescription'}
           </button>
           <button type="button" onClick={onClose}
@@ -469,6 +469,22 @@ export function VisitDetailPage() {
     specialty: null, specialtyData: null,
   })
 
+  const [actionError, setActionError] = useState<string | null>(null)
+  const editing = editingTriage || editingNotes
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => editing && currentLocation.pathname !== nextLocation.pathname)
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      if (window.confirm('Discard unsaved consultation changes?')) blocker.proceed()
+      else blocker.reset()
+    }
+  }, [blocker])
+  useEffect(() => {
+    if (!editing) return
+    const prevent = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', prevent)
+    return () => window.removeEventListener('beforeunload', prevent)
+  }, [editing])
+
   function startEditTriage() {
     if (!visit) return
     setTriageForm({
@@ -509,19 +525,23 @@ export function VisitDetailPage() {
 
   async function handleSaveTriage() {
     if (!id) return
-    await triageVisit.mutateAsync({ id, ...triageForm })
-    setEditingTriage(false)
+    setActionError(null)
+    try { await triageVisit.mutateAsync({ id, ...triageForm }); setEditingTriage(false) }
+    catch { setActionError("Unable to save triage. Your entries are still available. Please retry.") }
   }
 
   async function handleSaveNotes() {
     if (!id) return
-    await updateVisit.mutateAsync({ id, ...notesForm })
-    setEditingNotes(false)
+    setActionError(null)
+    try { await updateVisit.mutateAsync({ id, ...notesForm }); setEditingNotes(false) }
+    catch { setActionError("Unable to save consultation notes. Your entries are still available. Please retry.") }
   }
 
   async function handleComplete() {
     if (!id) return
-    await completeVisit.mutateAsync(id)
+    if (!window.confirm("Complete this visit? Check that the clinical record is ready before continuing.")) return
+    setActionError(null)
+    try { await completeVisit.mutateAsync(id) } catch { setActionError("Unable to complete this visit. Please retry.") }
   }
 
   if (isLoading) return <div className="p-6 text-sm text-gray-500 dark:text-gray-400">Loading...</div>
@@ -530,11 +550,11 @@ export function VisitDetailPage() {
   const isCompleted = visit.status === 'Completed'
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {showRefer && <ReferModal visit={visit} onClose={() => setShowRefer(false)} />}
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="utano-card p-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{visit.patientName}</h2>
           <div className="flex items-center gap-3 mt-1 flex-wrap">
@@ -564,16 +584,18 @@ export function VisitDetailPage() {
         </div>
         <button onClick={() => navigate('/consultations')}
           className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 shrink-0 mt-1">
-          ← Back
+          Back to consultations
         </button>
       </div>
 
+      {editing && <p role="status" className="text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 rounded-lg p-3">You have unsaved clinical changes.</p>}
+      {actionError && <p role="alert" className="text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950 rounded-lg p-3">{actionError}</p>}
       {/* Triage section — Nurse */}
       <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Triage</h3>
-            <span className="text-xs text-gray-400 dark:text-gray-500">— Triage / Nurse</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500">Nurse assessment</span>
             {(visit.status === 'Triaged' || visit.status === 'Completed') && (
               <span className="text-xs px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-medium">
                 Triaged
@@ -665,7 +687,7 @@ export function VisitDetailPage() {
             </div>
             <div className="flex gap-3">
               <button onClick={handleSaveTriage} disabled={triageVisit.isPending}
-                className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover disabled:opacity-50">
                 {triageVisit.isPending ? 'Saving...' : 'Save Triage'}
               </button>
               <button onClick={() => setEditingTriage(false)}
@@ -677,12 +699,12 @@ export function VisitDetailPage() {
         )}
       </section>
 
-      {/* Consultation section — Doctor / Nurse */}
+      {/* Consultation section Doctor / Nurse */}
       {canEditClinical && <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Consultation</h3>
-            <span className="text-xs text-gray-400 dark:text-gray-500">— Doctor</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500">Doctor</span>
           </div>
           {!editingNotes && !isCompleted && (
             <button onClick={startEditNotes} className="text-sm text-blue-600 dark:text-blue-400 hover:underline">Edit</button>
@@ -750,7 +772,7 @@ export function VisitDetailPage() {
             )}
             <div className="flex gap-3">
               <button onClick={handleSaveNotes} disabled={updateVisit.isPending}
-                className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover disabled:opacity-50">
                 {updateVisit.isPending ? 'Saving...' : 'Save Notes'}
               </button>
               <button onClick={() => setEditingNotes(false)}
