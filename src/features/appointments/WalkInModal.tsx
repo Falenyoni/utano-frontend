@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { useBookAppointment, useDoctors } from './useAppointments'
@@ -7,7 +8,7 @@ import { inputClass, labelClass } from '@/shared/constants/formStyles'
 import { ModalBackdrop } from '@/shared/components/ModalBackdrop'
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function nowTime() {
@@ -320,7 +321,7 @@ export function WalkInModal({ onClose }: Props) {
                 type="button"
                 onClick={handleQuickRegister}
                 disabled={qrLoading}
-                className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-1.5 utano-primary text-white text-sm rounded-md utano-primary-hover disabled:opacity-50"
               >
                 {qrLoading ? 'Registering...' : 'Register Patient'}
               </button>
@@ -374,7 +375,7 @@ export function WalkInModal({ onClose }: Props) {
           <button
             type="submit"
             disabled={bookAppointment.isPending || showQuickRegister}
-            className="flex-1 bg-blue-600 text-white rounded-md py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="flex-1 utano-primary text-white rounded-md py-2 text-sm font-medium utano-primary-hover disabled:opacity-50"
           >
             {bookAppointment.isPending ? 'Registering...' : 'Register & Add to Queue'}
           </button>

@@ -1,20 +1,14 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useNavigate } from 'react-router'
 import { useState } from 'react'
 import { useAppointments } from './useAppointments'
+import { useAuth } from '@/shared/lib/auth/AuthContext'
+import { RefreshCw, UserPlus } from 'lucide-react'
 import { useFeatures } from '@/shared/lib/features/FeaturesContext'
 import { WalkInModal } from './WalkInModal'
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
-}
-
-function waitingSince(createdAt: string) {
-  const arrived = new Date(createdAt)
-  const now = new Date()
-  const mins = Math.floor((now.getTime() - arrived.getTime()) / 60000)
-  if (mins < 1) return 'Just arrived'
-  if (mins < 60) return `${mins}m waiting`
-  return `${Math.floor(mins / 60)}h ${mins % 60}m waiting`
+  return localDateISO()
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -30,53 +24,52 @@ const STATUS_LABEL: Record<string, string> = {
 export function WaitingRoomPage() {
   const navigate = useNavigate()
   const { hasFeature } = useFeatures()
-  const canOpenVisit = hasFeature('clinical_notes')
+  const { hasPermission } = useAuth()
+  const canOpenVisit = hasFeature('clinical_notes') && hasPermission('clinical_notes.create')
+  const canViewVisit = hasFeature('clinical_notes') && (hasPermission('clinical_notes.view') || hasPermission('triage.create'))
   const today = todayISO()
   const [showWalkIn, setShowWalkIn] = useState(false)
 
-  const { data: waiting, isLoading } = useAppointments({ date: today, status: 'CheckedIn', pageSize: 100 })
-  const { data: inProgress } = useAppointments({ date: today, status: 'InProgress', pageSize: 100 })
+  const waitingQuery = useAppointments({ date: today, status: 'CheckedIn', pageSize: 100 }, { refetchInterval: 30000 })
+  const progressQuery = useAppointments({ date: today, status: 'InProgress', pageSize: 100 }, { refetchInterval: 30000 })
+  const waiting = waitingQuery.data
+  const inProgress = progressQuery.data
+  const isLoading = waitingQuery.isPending || progressQuery.isPending
+  const isError = waitingQuery.isError || progressQuery.isError
 
   const allPatients = [
     ...(inProgress?.data ?? []).map((a) => ({ ...a, _order: 0 })),
     ...(waiting?.data ?? []).map((a) => ({ ...a, _order: 1 })),
   ].sort((a, b) => {
     if (a._order !== b._order) return a._order - b._order
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    return a.startTime.localeCompare(b.startTime)
   })
 
-  const waitingCount = waiting?.totalCount ?? 0
-  const inProgressCount = inProgress?.totalCount ?? 0
+  const waitingCount = waitingQuery.isError ? undefined : waiting?.totalCount
+  const inProgressCount = progressQuery.isError ? undefined : inProgress?.totalCount
 
   return (
     <div className="space-y-6">
       {showWalkIn && <WalkInModal onClose={() => setShowWalkIn(false)} />}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Waiting Room</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {inProgressCount > 0 && <span className="text-yellow-600 dark:text-yellow-400 font-medium">{inProgressCount} with doctor</span>}
-            {inProgressCount > 0 && waitingCount > 0 && <span className="mx-1">·</span>}
-            {waitingCount > 0 && <span>{waitingCount} waiting</span>}
-            {waitingCount === 0 && inProgressCount === 0 && <span>No patients currently</span>}
-          </p>
+          <h2 className="text-2xl font-semibold">Waiting room</h2>
+          <p className="text-sm utano-subtle mt-1">Today's checked-in patients and active appointments</p>
         </div>
-        <button
-          onClick={() => setShowWalkIn(true)}
-          className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700"
-        >
-          + Register Walk-in
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => { void waitingQuery.refetch(); void progressQuery.refetch() }} className="utano-outline rounded-lg px-4 py-2 text-sm flex items-center gap-2"><RefreshCw size={16}/> Refresh</button>
+          {hasPermission('appointments.create') && <button onClick={() => setShowWalkIn(true)} className="utano-primary rounded-lg px-4 py-2 text-sm font-medium flex items-center gap-2"><UserPlus size={17}/> Register walk-in</button>}
+        </div>
       </div>
-
-      {isLoading && <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>}
-      {!isLoading && allPatients.length === 0 && (
-        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-10 text-center text-sm text-gray-400">
-          <p className="text-lg mb-1">Waiting room is empty</p>
-          <p>Register a walk-in or check back when patients arrive.</p>
-        </div>
-      )}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div className="utano-card p-5"><p className="text-sm utano-subtle">Checked in</p><p className="text-3xl font-semibold mt-2">{waitingCount ?? (waitingQuery.isError ? 'Unavailable' : 'Loading')}</p></div>
+        <div className="utano-card p-5"><p className="text-sm utano-subtle">In progress</p><p className="text-3xl font-semibold mt-2">{inProgressCount ?? (progressQuery.isError ? 'Unavailable' : 'Loading')}</p></div>
+      </div>
+      {isError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">Some queue data could not be loaded. Refresh to retry.</p>}
+      {isLoading && <p className="text-sm utano-subtle">Loading queue...</p>}
+      {!isLoading && !isError && allPatients.length === 0 && <div className="utano-card p-10 text-center"><p className="text-lg font-semibold">Waiting room is empty</p><p className="text-sm utano-subtle mt-2">Patients will appear here once checked in.</p></div>}
+      {allPatients.length > 0 && <p className="text-xs utano-subtle">Sorted by scheduled time within each status. Actual check-in times are not available.{(waitingCount ?? 0) + (inProgressCount ?? 0) > allPatients.length && ' Only the first 100 records per status are shown.'}</p>}
 
       {/* Mobile cards */}
       {allPatients.length > 0 && (
@@ -103,7 +96,7 @@ export function WaitingRoomPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-400 dark:text-gray-500">{waitingSince(appt.createdAt)}</span>
+                <span className="text-xs text-gray-400 dark:text-gray-500">{appt.startTime.slice(0, 5)}</span>
                 <div>
                   {appt.status === 'CheckedIn' && canOpenVisit && (
                     <button
@@ -113,7 +106,7 @@ export function WaitingRoomPage() {
                       Open Visit
                     </button>
                   )}
-                  {appt.status === 'InProgress' && canOpenVisit && appt.visitId && (
+                  {appt.status === 'InProgress' && canViewVisit && appt.visitId && (
                     <button onClick={() => navigate(`/consultations/${appt.visitId}`)}
                       className="text-xs text-yellow-600 dark:text-yellow-400 hover:underline">
                       View Visit
@@ -136,7 +129,7 @@ export function WaitingRoomPage() {
                 <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Patient</th>
                 <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Doctor</th>
                 <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Type</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Arrived</th>
+                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Scheduled time</th>
                 <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
                 <th className="px-4 py-2" />
               </tr>
@@ -157,7 +150,7 @@ export function WaitingRoomPage() {
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-gray-700 dark:text-gray-300">{appt.startTime.slice(0, 5)}</p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">{waitingSince(appt.createdAt)}</p>
+
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
@@ -189,7 +182,7 @@ export function WaitingRoomPage() {
                         Open Visit
                       </button>
                     )}
-                    {appt.status === 'InProgress' && canOpenVisit && appt.visitId && (
+                    {appt.status === 'InProgress' && canViewVisit && appt.visitId && (
                       <button
                         onClick={() => navigate(`/consultations/${appt.visitId}`)}
                         className="text-xs text-yellow-600 dark:text-yellow-400 hover:underline"

@@ -48,7 +48,7 @@ export function TrialExpiredBanner() {
   }
 
   return (
-    <div className="shrink-0 flex items-center justify-between gap-4 px-4 py-2 bg-blue-600 text-white text-xs font-medium">
+    <div className="shrink-0 flex items-center justify-between gap-4 px-4 py-2 utano-primary text-white text-xs font-medium">
       <span>
         Your free trial has ended. You're now on the{' '}
         <span className="font-semibold">Starter plan</span>.{' '}

@@ -245,7 +245,7 @@ export function NewPatientModal() {
           <button
             type="submit"
             disabled={createPatient.isPending}
-            className="w-full sm:w-auto bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="w-full sm:w-auto utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover disabled:opacity-50"
           >
             {createPatient.isPending ? 'Saving...' : 'Register Patient'}
           </button>

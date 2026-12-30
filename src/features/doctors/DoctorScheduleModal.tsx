@@ -230,7 +230,7 @@ export function DoctorScheduleModal({ doctorId, doctorName, onClose }: Props) {
                 {saved && <p className="text-xs text-green-600 dark:text-green-400">Schedule saved.</p>}
 
                 <button onClick={handleSave} disabled={setSchedule.isPending}
-                  className="w-full py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="w-full py-2 text-sm font-medium utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50 disabled:cursor-not-allowed">
                   {setSchedule.isPending ? 'Saving...' : 'Save Schedule'}
                 </button>
               </div>

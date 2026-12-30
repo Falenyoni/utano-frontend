@@ -155,7 +155,7 @@ export function PracticePage() {
               type="button"
               onClick={() => setForm((f) => ({ ...f, hasDispensary: !f.hasDispensary }))}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
-                form.hasDispensary ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
+                form.hasDispensary ? 'utano-primary' : 'bg-gray-200 dark:bg-gray-700'
               }`}
               role="switch"
               aria-checked={form.hasDispensary}
@@ -174,7 +174,7 @@ export function PracticePage() {
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save Changes'}
             </button>

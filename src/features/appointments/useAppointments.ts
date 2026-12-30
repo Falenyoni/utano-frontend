@@ -12,10 +12,12 @@ import {
   type BookAppointmentRequest,
 } from './appointmentsApi'
 
-export function useAppointments(params: GetAppointmentsParams) {
+export function useAppointments(params: GetAppointmentsParams, options?: { enabled?: boolean; refetchInterval?: number }) {
   return useQuery({
     queryKey: ['appointments', params],
     queryFn: () => getAppointments(params),
+    enabled: options?.enabled ?? true,
+    refetchInterval: options?.refetchInterval,
   })
 }
 

@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -16,11 +17,11 @@ function fc(n: number) {
 function firstOfMonth(offsetMonths = 0) {
   const d = new Date()
   d.setMonth(d.getMonth() + offsetMonths, 1)
-  return d.toISOString().split('T')[0]
+  return localDateISO(d)
 }
 
 function today() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function ExportButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {

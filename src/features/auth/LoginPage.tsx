@@ -1,3 +1,5 @@
+import { AuthShell } from '@/shared/components/AuthShell'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
@@ -6,6 +8,7 @@ import { login as loginApi, resendVerification } from './authApi'
 export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [resendSubmitted, setResendSubmitted] = useState(false)
@@ -39,18 +42,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="h-screen overflow-y-auto flex items-center justify-center bg-gray-50 dark:bg-gray-950">
+    <AuthShell>
       <form
         onSubmit={handleSubmit}
-        className="bg-white dark:bg-gray-900 p-8 rounded-xl border border-gray-200 dark:border-gray-800 w-full max-w-sm space-y-5 shadow-sm"
+        className="w-full space-y-6"
       >
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Sign in to Utano</h1>
-          <p className="text-xs text-gray-400 dark:text-gray-500">Practice management platform</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Sign in to Utano</h1>
+          <p className="text-sm utano-subtle">Sign in to your practice workspace.</p>
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg px-3 py-2 space-y-2">
+          <div role="alert" className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg px-3 py-2 space-y-2">
             <p>{error}</p>
             {needsVerification && (
               resendSubmitted ? (
@@ -69,14 +72,14 @@ export function LoginPage() {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label htmlFor="login-email" className="block text-sm font-medium mb-2">
             Email
           </label>
           <input
-            type="email"
+            id="login-email" name="email" autoComplete="username" type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
             placeholder="doctor@practice.co.zw"
             required
           />
@@ -84,37 +87,40 @@ export function LoginPage() {
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label htmlFor="login-password" className="block text-sm font-medium">
               Password
             </label>
-            <Link to="/forgot-password" className="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+            <Link to="/forgot-password" className="text-xs utano-link">
               Forgot password?
             </Link>
           </div>
+          <div className="relative">
           <input
-            type="password"
+            id="login-password" name="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
             required
           />
+          <button type="button" className="icon-button absolute right-1 top-1/2 -translate-y-1/2" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full utano-primary utano-primary-hover text-white rounded-lg py-3 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <p className="text-center text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-center text-sm utano-subtle">
           New clinic?{' '}
-          <Link to="/setup" className="text-blue-600 dark:text-blue-400 hover:underline">
+          <Link to="/setup" className="utano-link">
             Register a practice
           </Link>
         </p>
       </form>
-    </div>
+    </AuthShell>
   )
 }

@@ -1,3 +1,4 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,7 +10,7 @@ import { InventoryImportModal } from './InventoryImportModal'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 
 function today() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 function exportLowStockPdf(items: StockItemSummary[]) {
@@ -223,7 +224,7 @@ export function InventoryPage() {
             </button>
             <button
               onClick={() => { setShowAdd(true); setAddError(''); setAddMarkupPercent('') }}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
+              className="utano-primary text-white px-4 py-2 rounded-lg text-sm font-medium utano-primary-hover"
             >
               + Add Item
             </button>
@@ -420,7 +421,7 @@ export function InventoryPage() {
                   Cancel
                 </button>
                 <button type="submit" disabled={addMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {addMutation.isPending ? 'Saving...' : 'Add Item'}
                 </button>
               </div>
@@ -527,7 +528,7 @@ export function InventoryPage() {
                   Cancel
                 </button>
                 <button type="submit" disabled={updateMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
@@ -582,7 +583,7 @@ export function InventoryPage() {
                   Close
                 </button>
                 <button type="submit" disabled={bulkRepriceMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {bulkRepriceMutation.isPending ? 'Applying...' : 'Apply'}
                 </button>
               </div>
@@ -612,7 +613,7 @@ export function InventoryPage() {
                   Cancel
                 </button>
                 <button type="submit" disabled={adjustMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                   {adjustMutation.isPending ? 'Saving...' : 'Adjust'}
                 </button>
               </div>

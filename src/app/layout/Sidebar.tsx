@@ -1,155 +1,98 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { LayoutDashboard, CalendarDays, UsersRound, ContactRound, Stethoscope, Pill, ReceiptText, ShieldCheck, Wallet, Package, ChartNoAxesCombined, History, Settings, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 import { useFeatures } from '@/shared/lib/features/FeaturesContext'
 import { getBranding } from '@/features/settings/rbacApi'
+import { UtanoBrand } from '@/shared/components/UtanoBrand'
 
-interface SidebarProps {
-  open: boolean
-  onClose: () => void
-}
-
-// permission: a single string (required) or array (any match shows the item)
-const allNavItems = [
-  { to: '/', label: 'Dashboard', icon: '🏠', end: true },
-  { to: '/waiting-room', label: 'Waiting Room', icon: '🪑', permission: 'appointments.view' },
-  { to: '/patients', label: 'Patients', icon: '👤', permission: 'patients.view' },
-  { to: '/appointments', label: 'Appointments', icon: '📅', permission: 'appointments.view' },
-  { to: '/consultations', label: 'Consultations', icon: '📋', permission: ['clinical_notes.view', 'triage.create'], feature: 'clinical_notes' },
-  { to: '/dispensary', label: 'Dispensary', icon: '🧪', permission: 'dispensary.view', feature: 'clinical_notes' },
-  { to: '/billing', label: 'Billing', icon: '💳', permission: 'billing.view', feature: 'billing' },
-  { to: '/claims', label: 'Med Aid Claims', icon: '🏥', permission: 'claims.view', feature: 'billing' },
-  { to: '/financial', label: 'Financial', icon: '📈', permission: 'billing.view', feature: 'billing' },
-  { to: '/inventory', label: 'Inventory', icon: '💊', permission: 'inventory.view', feature: 'inventory' },
-  { to: '/reports', label: 'Reports', icon: '📊', permission: 'reports.view', feature: 'reports' },
-  { to: '/admin/audit-log', label: 'Audit Log', icon: '📜', permission: 'settings.roles' },
+interface NavItem { to: string; label: string; icon: LucideIcon; permission?: string | string[]; feature?: string; end?: boolean }
+const groups: { label: string; items: NavItem[] }[] = [
+  { label: 'Workspace', items: [
+    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/appointments', label: 'Appointments', icon: CalendarDays, permission: 'appointments.view' },
+    { to: '/waiting-room', label: 'Waiting room', icon: UsersRound, permission: 'appointments.view' },
+  ] },
+  { label: 'Clinical', items: [
+    { to: '/patients', label: 'Patients', icon: ContactRound, permission: 'patients.view' },
+    { to: '/consultations', label: 'Consultations', icon: Stethoscope, permission: ['clinical_notes.view', 'triage.create'], feature: 'clinical_notes' },
+    { to: '/dispensary', label: 'Dispensary', icon: Pill, permission: 'dispensary.view', feature: 'clinical_notes' },
+  ] },
+  { label: 'Finance', items: [
+    { to: '/billing', label: 'Billing', icon: ReceiptText, permission: 'billing.view', feature: 'billing' },
+    { to: '/claims', label: 'Medical aid claims', icon: ShieldCheck, permission: 'claims.view', feature: 'billing' },
+    { to: '/financial', label: 'Financial', icon: Wallet, permission: 'billing.view', feature: 'billing' },
+  ] },
+  { label: 'Management', items: [
+    { to: '/inventory', label: 'Inventory', icon: Package, permission: 'inventory.view', feature: 'inventory' },
+    { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined, permission: 'reports.view', feature: 'reports' },
+    { to: '/admin/audit-log', label: 'Audit log', icon: History, permission: 'settings.roles' },
+    { to: '/settings', label: 'Settings', icon: Settings, permission: ['settings.users.view','settings.roles','settings.staff.view','settings.practice','settings.billing_config.view','settings.medical_aids','settings.branding','settings.subscription'] },
+  ] },
 ]
 
-// Active link uses var(--color-primary) so it reacts to applyBrandingVars immediately
-// without requiring a React re-render cycle.
-const activeLinkStyle: React.CSSProperties = { background: 'var(--color-primary)' }
+export const navigationGroups = groups
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-    isActive
-      ? 'text-white'
-      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-  }`
-
-const linkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties | undefined =>
-  isActive ? activeLinkStyle : undefined
-
-function NavContent({ user }: { user: ReturnType<typeof useAuth>['user'] }) {
-  const { hasPermission } = useAuth()
+function NavContent({ collapsed, onToggle, mobile = false, onClose }: { collapsed: boolean; onToggle: () => void; mobile?: boolean; onClose?: () => void }) {
+  const { user, hasPermission, isAuthenticated } = useAuth()
   const { hasFeature } = useFeatures()
-  const navItems = allNavItems.filter((item) => {
-    const permOk = !item.permission || (
-      Array.isArray(item.permission)
-        ? item.permission.some((p) => hasPermission(p))
-        : hasPermission(item.permission)
-    )
-    return permOk && (!item.feature || hasFeature(item.feature))
-  })
-
-  // Presigned R2 URLs expire in ~60 min - refetch well before that so a session left open
-  // doesn't end up with a dead <img src>. user.logoUrl (from login) covers the first paint.
   const { data: branding } = useQuery({
-    queryKey: ['branding'],
-    queryFn: getBranding,
-    staleTime: 45 * 60 * 1000,
-    refetchInterval: 45 * 60 * 1000,
+    queryKey: ['branding'], queryFn: getBranding, enabled: isAuthenticated,
+    staleTime: 45 * 60 * 1000, refetchInterval: 45 * 60 * 1000,
   })
-  const logoUrl = branding?.logoUrl ?? user?.logoUrl
-
-  return (
-    <>
-      <div className="px-4 py-4 border-b border-gray-200 dark:border-gray-800">
-        <div className="flex flex-col items-center gap-2 py-2">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt="Practice logo"
-              className="h-12 w-12 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-700"
-            />
-          ) : (
-            <div
-              className="h-12 w-12 rounded-full flex items-center justify-center text-white text-lg font-bold"
-              style={activeLinkStyle}
-            >
-              {user?.practiceName?.[0]?.toUpperCase() ?? 'U'}
-            </div>
-          )}
-          <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 text-center truncate w-full">
-            {user?.practiceName ?? 'Utano'}
-          </p>
-        </div>
-      </div>
-
-      <nav className="flex-1 min-h-0 px-2 py-4 space-y-1 overflow-y-auto">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={linkClass}
-            style={linkStyle}
-          >
-            <span className="text-base leading-none">{item.icon}</span>
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      {[
-        'settings.users.view', 'settings.roles',
-        'settings.staff.view', 'settings.practice',
-        'settings.billing_config.view',
-      ].some((p) => hasPermission(p)) && (
-        <div className="border-t border-gray-200 dark:border-gray-800 px-2 py-3">
-          <NavLink to="/settings" className={linkClass} style={linkStyle}>
-            <span className="text-base leading-none">⚙️</span>
-            Settings
-          </NavLink>
-        </div>
-      )}
-    </>
-  )
+  const logoUrl = branding ? branding.logoUrl : user?.logoUrl
+  const visible = groups.map(g => ({ ...g, items: g.items.filter(item => (!item.permission || (Array.isArray(item.permission) ? item.permission.some(hasPermission) : hasPermission(item.permission))) && (!item.feature || hasFeature(item.feature))) })).filter(g => g.items.length)
+  return <>
+    <div className={'flex items-center gap-3 border-b border-white/10 px-4 py-5 ' + (collapsed ? 'justify-center' : 'justify-between')}>
+      <UtanoBrand compact={collapsed} />
+      {mobile && <button type="button" aria-label="Close navigation" className="rounded-lg p-2 hover:bg-white/10" onClick={onClose}><X size={20} /></button>}
+    </div>
+    <div className={'flex items-center gap-3 mx-3 my-4 p-2 rounded-xl bg-white/7 ' + (collapsed ? 'justify-center' : '')} title={user?.practiceName}>
+      {logoUrl ? <img src={logoUrl} alt="" className="h-9 w-9 rounded-lg object-contain bg-white" /> : <span className="shrink-0 h-9 w-9 grid place-items-center rounded-lg utano-primary font-semibold">{user?.practiceName?.[0]?.toUpperCase() ?? 'U'}</span>}
+      {!collapsed && <div className="min-w-0"><p className="text-sm font-semibold text-white truncate">{user?.practiceName ?? 'Practice'}</p><p className="text-xs text-slate-300">Practice workspace</p></div>}
+    </div>
+    <nav className="flex-1 min-h-0 px-3 pb-4 overflow-y-auto" aria-label="Practice navigation">
+      {visible.map(group => <div key={group.label} className="mb-4">
+        {!collapsed && <p className="nav-group-label">{group.label}</p>}
+        {collapsed && <hr className="border-white/10 my-2" />}
+        {group.items.map(({ to, label, icon: Icon, end }) =>
+          <NavLink key={to} to={to} end={end} title={collapsed ? label : undefined} aria-label={label} className={'nav-link ' + (collapsed ? 'justify-center px-0!' : '')}>
+            <Icon size={19} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />{!collapsed && label}
+          </NavLink>)}
+      </div>)}
+    </nav>
+    {!mobile && <div className="border-t border-white/10 p-3">
+      <button type="button" onClick={onToggle} className={'nav-link w-full ' + (collapsed ? 'justify-center' : '')} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+        {collapsed ? <PanelLeftOpen size={19} /> : <><PanelLeftClose size={19} /> Collapse sidebar</>}
+      </button>
+    </div>}
+  </>
 }
 
-export function Sidebar({ open, onClose }: SidebarProps) {
-  const { user } = useAuth()
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
-
-  // Apply primary color CSS variable whenever user branding changes
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => { onClose() }, [location.pathname, onClose])
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--color-primary',
-      user?.primaryColor || '#3b82f6',
-    )
-  }, [user?.primaryColor])
-
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const closeOnDesktop = () => { if (desktop.matches) onClose() }
+    desktop.addEventListener("change", closeOnDesktop)
+    return () => desktop.removeEventListener("change", closeOnDesktop)
+  }, [onClose])
   useEffect(() => {
-    onClose()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname])
-
-  return (
-    <>
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-56 shrink-0 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 h-screen sticky top-0 flex-col">
-        <NavContent user={user} />
-      </aside>
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
-          <aside className="relative w-64 flex flex-col bg-white dark:bg-gray-900 h-dvh shadow-xl overflow-hidden">
-            <NavContent user={user} />
-          </aside>
-        </div>
-      )}
-    </>
-  )
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    else if (!open && dialog.open) dialog.close()
+  }, [open])
+  return <>
+    <aside className={'utano-nav hidden md:flex h-dvh shrink-0 flex-col transition-[width] ' + (collapsed ? 'w-[76px]' : 'w-64')}>
+      <NavContent collapsed={collapsed} onToggle={() => setCollapsed(v => !v)} />
+    </aside>
+    <dialog ref={dialogRef} onCancel={e => { e.preventDefault(); onClose() }} onClick={e => { if (e.target === e.currentTarget) onClose() }} aria-label="Practice navigation" className="md:hidden fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent backdrop:bg-black/50">
+      {open && <aside className="utano-nav flex h-dvh w-[min(85vw,300px)] flex-col shadow-xl"><NavContent collapsed={false} mobile onToggle={() => {}} onClose={onClose} /></aside>}
+    </dialog>
+  </>
 }

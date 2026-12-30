@@ -1,10 +1,11 @@
+import { localDateISO } from '@/shared/lib/dates/localDate'
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { useVisits } from './useVisits'
 import { getPatients } from '@/features/patients/patientsApi'
 
 function todayISO() {
-  return new Date().toISOString().split('T')[0]
+  return localDateISO()
 }
 
 const STATUS_COLORS: Record<string, string> = {

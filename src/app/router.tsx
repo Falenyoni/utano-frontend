@@ -110,7 +110,7 @@ const SubscriptionPage = lazy(() =>
 )
 
 function withSuspense(element: React.ReactNode) {
-  return <Suspense fallback={<div>Loading...</div>}>{element}</Suspense>
+  return <Suspense fallback={<div role="status" className="utano-card p-6 utano-subtle">Loading workspace…</div>}>{element}</Suspense>
 }
 
 function withPermission(permission: string | string[], element: React.ReactNode) {
@@ -124,6 +124,9 @@ function SettingsRedirect() {
   if (hasPermission('settings.staff.view')) return <Navigate to="staff" replace />
   if (hasPermission('settings.practice')) return <Navigate to="practice" replace />
   if (hasPermission('settings.billing_config.view')) return <Navigate to="service-pricing" replace />
+  if (hasPermission('settings.medical_aids')) return <Navigate to="medical-aids" replace />
+  if (hasPermission('settings.branding')) return <Navigate to="branding" replace />
+  if (hasPermission('settings.subscription')) return <Navigate to="subscription" replace />
   return <Navigate to="/" replace />
 }
 
@@ -161,9 +164,9 @@ export const router = createBrowserRouter([
             element: withPermission('patients.view', withSuspense(<PatientsPage />)),
             children: [
               { path: 'new', element: withPermission('patients.create', withSuspense(<NewPatientModal />)) },
-              { path: ':id', element: withPermission('patients.view', withSuspense(<PatientDetailModal />)) },
             ],
           },
+          { path: 'patients/:id', element: withPermission('patients.view', withSuspense(<PatientDetailModal />)) },
           { path: 'patients/:id/visits', element: withPermission('patients.view', withSuspense(<PatientVisitsPage />)) },
           { path: 'waiting-room', element: withPermission('appointments.view', withSuspense(<WaitingRoomPage />)) },
           { path: 'appointments', element: withPermission('appointments.view', withSuspense(<AppointmentsPage />)) },

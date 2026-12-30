@@ -43,7 +43,7 @@ export function PatientsPage() {
             </button>
             <Link
               to="/patients/new"
-              className="inline-block bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700"
+              className="inline-block utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover"
             >
               + Register
             </Link>

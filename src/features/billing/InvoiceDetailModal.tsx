@@ -353,7 +353,7 @@ export function InvoiceDetailModal({ invoiceId, onClose }: Props) {
                   {canEdit && (
                     <button onClick={() => issueInvoice.mutate(invoice.id)}
                       disabled={issueInvoice.isPending || invoice.lineItems.length === 0}
-                      className="text-sm px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                      className="text-sm px-3 py-2 utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-50">
                       Issue Invoice
                     </button>
                   )}
@@ -658,7 +658,7 @@ export function InvoiceDetailModal({ invoiceId, onClose }: Props) {
                           Cancel
                         </button>
                         <button type="submit" disabled={addLineItem.isPending}
-                          className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                          className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                           {addLineItem.isPending ? 'Saving...' : 'Add'}
                         </button>
                       </div>
@@ -768,7 +768,7 @@ export function InvoiceDetailModal({ invoiceId, onClose }: Props) {
                           Cancel
                         </button>
                         <button type="submit" disabled={createPaymentPlan.isPending}
-                          className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
+                          className="px-4 py-2 text-sm utano-primary text-white rounded-lg utano-primary-hover disabled:opacity-60">
                           {createPaymentPlan.isPending ? 'Creating...' : 'Create Plan'}
                         </button>
                       </div>

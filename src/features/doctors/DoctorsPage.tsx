@@ -137,7 +137,7 @@ function EditStaffModal({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50"
             >
               {mutation.isPending ? 'Saving...' : 'Save'}
             </button>
@@ -204,7 +204,7 @@ export function DoctorsPage() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700"
+          className="utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover"
         >
           + Add Staff
         </button>
@@ -396,7 +396,7 @@ export function DoctorsPage() {
                 <button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                  className="px-4 py-2 text-sm utano-primary text-white rounded-md utano-primary-hover disabled:opacity-50"
                 >
                   {createMutation.isPending ? 'Creating...' : 'Create'}
                 </button>

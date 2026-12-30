@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { usePatient } from './usePatient'
 import { useUpdatePatient, useDeactivatePatient, useActivatePatient, useAddContact, useUpdateContact, useAddAddress, useUpdateAddress } from './usePatientMutations'
+import { useAuth } from '@/shared/lib/auth/AuthContext'
 import { useMedicalAids } from '@/features/medicalAids/useMedicalAids'
 import type { Contact, Address } from './patientsApi'
 import { OccupationCombobox } from '@/shared/components/OccupationCombobox'
@@ -73,7 +74,7 @@ function EditContactModal({
           <button
             type="submit"
             disabled={updateContact.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
             {updateContact.isPending ? 'Saving...' : 'Save'}
           </button>
@@ -146,7 +147,7 @@ function EditAddressModal({
           <button
             type="submit"
             disabled={updateAddress.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
             {updateAddress.isPending ? 'Saving...' : 'Save'}
           </button>
@@ -216,7 +217,7 @@ function AddContactModal({ patientId, onClose }: { patientId: string; onClose: (
           <button
             type="submit"
             disabled={addContact.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
             {addContact.isPending ? 'Adding...' : 'Add Contact'}
           </button>
@@ -286,7 +287,7 @@ function AddAddressModal({ patientId, onClose }: { patientId: string; onClose: (
           <button
             type="submit"
             disabled={addAddress.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="utano-primary utano-primary-hover text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
           >
             {addAddress.isPending ? 'Adding...' : 'Add Address'}
           </button>
@@ -306,7 +307,9 @@ function AddAddressModal({ patientId, onClose }: { patientId: string; onClose: (
 export function PatientDetailModal() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const onClose = () => navigate('/patients')
+  const { hasPermission } = useAuth()
+  const canEdit = hasPermission('patients.edit')
+  const onClose = () => { if (!isEditing || window.confirm('Discard unsaved patient changes?')) navigate('/patients') }
 
   const { data: patient, isLoading, error } = usePatient(id!)
   const { data: medicalAids } = useMedicalAids()
@@ -375,6 +378,7 @@ export function PatientDetailModal() {
   function handleToggleStatus() {
     if (!id || !patient) return
     if (patient.status === 'Active') {
+      if (!window.confirm('Deactivate this patient record? It can be reactivated later.')) return
       deactivatePatient.mutate(id)
     } else {
       activatePatient.mutate(id)
@@ -383,21 +387,23 @@ export function PatientDetailModal() {
 
   if (isLoading)
     return (
-      <ModalBackdrop onClose={onClose} maxWidth="xl">
+      <div className="utano-card p-6 space-y-3">
         <div className="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
-      </ModalBackdrop>
+      <button onClick={onClose} className="utano-link text-sm">Back to patients</button>
+      </div>
     )
   if (error || !patient)
     return (
-      <ModalBackdrop onClose={onClose} maxWidth="xl">
+      <div className="utano-card p-6 space-y-3">
         <div className="text-sm text-red-600 dark:text-red-400">Failed to load patient.</div>
-      </ModalBackdrop>
+      <button onClick={onClose} className="utano-link text-sm">Back to patients</button>
+      </div>
     )
 
   const activeAids = medicalAids?.filter((a) => a.isActive) ?? []
 
   return (
-    <ModalBackdrop onClose={onClose} maxWidth="xl">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {showAddContact && id && (
         <AddContactModal patientId={id} onClose={() => setShowAddContact(false)} />
       )}
@@ -419,8 +425,9 @@ export function PatientDetailModal() {
         />
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="utano-card p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
+          <p className="text-xs utano-subtle mb-1">Patient profile</p>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{patient.fullName}</h2>
           <span
             className={`inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -436,14 +443,20 @@ export function PatientDetailModal() {
           onClick={onClose}
           className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
         >
-          ← Close
+          Back to patients
         </button>
       </div>
 
-      <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
+      <nav aria-label="Patient profile sections" className="flex flex-wrap gap-2">
+        <a href="#personal-details" className="utano-outline rounded-lg px-4 py-2 text-sm font-medium">Personal details</a>
+        {!isEditing && <a href="#medical-history" className="utano-outline rounded-lg px-4 py-2 text-sm font-medium">Medical history</a>}
+        <a href="#patient-contacts" className="utano-outline rounded-lg px-4 py-2 text-sm font-medium">Contacts</a>
+        <a href="#patient-addresses" className="utano-outline rounded-lg px-4 py-2 text-sm font-medium">Addresses</a>
+      </nav>
+      <section id="personal-details" className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Personal Details</h3>
-          {!isEditing && (
+          {canEdit && !isEditing && (
             <button
               onClick={handleStartEdit}
               className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
@@ -570,7 +583,7 @@ export function PatientDetailModal() {
               <button
                 type="submit"
                 disabled={updatePatient.isPending}
-                className="bg-blue-600 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                className="utano-primary text-white rounded-md px-4 py-2 text-sm font-medium utano-primary-hover disabled:opacity-50"
               >
                 {updatePatient.isPending ? 'Saving...' : 'Save'}
               </button>
@@ -587,7 +600,7 @@ export function PatientDetailModal() {
       </section>
 
       {!isEditing && (
-        <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
+        <section id="medical-history" className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Medical History</h3>
             <button
@@ -616,15 +629,15 @@ export function PatientDetailModal() {
         </section>
       )}
 
-      <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
+      <section id="patient-contacts" className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Contacts</h3>
-          <button
+          {canEdit && <button
             onClick={() => setShowAddContact(true)}
             className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
           >
             + Add Contact
-          </button>
+          </button>}
         </div>
         {patient.contacts.length === 0 && (
           <p className="text-sm text-gray-400">No contacts recorded.</p>
@@ -641,25 +654,25 @@ export function PatientDetailModal() {
                 <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded">Primary</span>
               )}
             </div>
-            <button
+            {canEdit && <button
               onClick={() => setEditingContact(contact)}
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline ml-4 shrink-0"
             >
               Edit
-            </button>
+            </button>}
           </div>
         ))}
       </section>
 
-      <section className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
+      <section id="patient-addresses" className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Addresses</h3>
-          <button
+          {canEdit && <button
             onClick={() => setShowAddAddress(true)}
             className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
           >
             + Add Address
-          </button>
+          </button>}
         </div>
         {patient.addresses.length === 0 && (
           <p className="text-sm text-gray-400">No addresses recorded.</p>
@@ -675,12 +688,12 @@ export function PatientDetailModal() {
                 <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded">Primary</span>
               )}
             </div>
-            <button
+            {canEdit && <button
               onClick={() => setEditingAddress(address)}
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline ml-4 shrink-0"
             >
               Edit
-            </button>
+            </button>}
           </div>
         ))}
       </section>
@@ -690,10 +703,10 @@ export function PatientDetailModal() {
         className="w-full text-left bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800"
       >
         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Visits & Documents</span>
-        <span className="text-xs text-blue-600 dark:text-blue-400">View all →</span>
+        <span className="text-xs text-blue-600 dark:text-blue-400">View all</span>
       </button>
 
-      <button
+      {canEdit && <button
         onClick={handleToggleStatus}
         disabled={deactivatePatient.isPending || activatePatient.isPending}
         className={`text-sm font-medium px-4 py-2 rounded-md border disabled:opacity-50 ${
@@ -703,7 +716,7 @@ export function PatientDetailModal() {
         }`}
       >
         {patient.status === 'Active' ? 'Deactivate Patient' : 'Activate Patient'}
-      </button>
-    </ModalBackdrop>
+      </button>}
+    </div>
   )
 }

@@ -71,7 +71,7 @@ function PermissionGrid({
                       e.target.checked ? [...selected, key] : selected.filter((k) => k !== key),
                     )
                   }}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+                  className="rounded border-gray-300 text-blue-600 focus:ring-[var(--color-primary)] disabled:opacity-50"
                 />
                 <span className="capitalize text-gray-700 dark:text-gray-300">
                   {permissionLabel(key)}
@@ -152,7 +152,7 @@ export function RolesPage() {
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg"
+          className="px-4 py-2 utano-primary utano-primary-hover text-white text-sm font-medium rounded-lg"
         >
           New Role
         </button>
@@ -221,7 +221,7 @@ export function RolesPage() {
                 <input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
                   placeholder="e.g. Lab Technician"
                 />
               </div>
@@ -232,7 +232,7 @@ export function RolesPage() {
                 <input
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
                 />
               </div>
               <div>
@@ -259,7 +259,7 @@ export function RolesPage() {
               <button
                 disabled={!form.name.trim() || createMutation.isPending}
                 onClick={() => createMutation.mutate()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg"
+                className="px-4 py-2 utano-primary utano-primary-hover disabled:opacity-50 text-white text-sm font-medium rounded-lg"
               >
                 {createMutation.isPending ? 'Creating…' : 'Create Role'}
               </button>
@@ -290,7 +290,7 @@ export function RolesPage() {
                   value={editForm.name}
                   disabled={editRole.isSystem}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <div>
@@ -300,7 +300,7 @@ export function RolesPage() {
                 <input
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
                 />
               </div>
               <div>
@@ -311,7 +311,7 @@ export function RolesPage() {
                   value={editForm.isActive ? 'active' : 'inactive'}
                   disabled={editRole.isSystem && editRole.name === 'Admin'}
                   onChange={(e) => setEditForm({ ...editForm, isActive: e.target.value === 'active' })}
-                  className="border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -347,7 +347,7 @@ export function RolesPage() {
               <button
                 disabled={!editForm.name.trim() || updateMutation.isPending}
                 onClick={() => updateMutation.mutate()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg"
+                className="px-4 py-2 utano-primary utano-primary-hover disabled:opacity-50 text-white text-sm font-medium rounded-lg"
               >
                 {updateMutation.isPending ? 'Saving…' : 'Save Changes'}
               </button>
