@@ -4,9 +4,9 @@ import { UtanoBrand } from './UtanoBrand'
 import { ThemeToggle } from './ThemeToggle'
 import { House } from 'lucide-react'
 
-export function AuthShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+export function AuthShell({ children, wide = false, variant }: { children: ReactNode; wide?: boolean; variant?: 'login' }) {
   return (
-    <div className="auth-shell public-brand">
+    <div className={'auth-shell public-brand' + (variant === 'login' ? ' auth-login' : '')}>
       <header className="auth-header">
         <Link to="/" aria-label="Utano home"><UtanoBrand /></Link>
         <div className="flex items-center gap-2 sm:gap-4">

@@ -42,14 +42,14 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell variant="login">
       <form
         onSubmit={handleSubmit}
-        className="w-full space-y-6"
+        className="auth-login-form w-full"
       >
-        <div className="space-y-1">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Sign in to Utano</h1>
-          <p className="text-sm utano-subtle">Sign in to your practice workspace.</p>
+        <div className="auth-login-intro">
+          <h1>Welcome back</h1>
+          <p>Sign in to your Utano practice workspace.</p>
         </div>
 
         {error && (
@@ -79,14 +79,14 @@ export function LoginPage() {
             id="login-email" name="email" autoComplete="username" type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
-            placeholder="doctor@practice.co.zw"
+            className="auth-login-input"
+            placeholder="name@practice.com"
             required
           />
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center justify-between gap-3 mb-2">
             <label htmlFor="login-password" className="block text-sm font-medium">
               Password
             </label>
@@ -99,7 +99,7 @@ export function LoginPage() {
             id="login-password" name="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
+            className="auth-login-input auth-login-password"
             required
           />
           <button type="button" className="icon-button absolute right-1 top-1/2 -translate-y-1/2" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
@@ -109,13 +109,13 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full utano-primary utano-primary-hover text-white rounded-lg py-3 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="auth-login-submit utano-primary utano-primary-hover"
         >
           {isSubmitting ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <p className="text-center text-sm utano-subtle">
-          New clinic?{' '}
+        <p className="auth-login-register">
+          New to Utano?{' '}
           <Link to="/setup" className="utano-link">
             Register a practice
           </Link>
