@@ -41,11 +41,18 @@ test('all carousel images are distinct static WebP assets, not animated WebPs', 
   }
 })
 
-test('authentication pages do not reference public carousel assets', () => {
-  for (const file of ['../src/shared/components/AuthShell.tsx', '../src/features/auth/LoginPage.tsx']) {
-    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
-    assert.doesNotMatch(source, /<img\b|PhotoCarousel|publicSlides|\.webp/)
-  }
+test('authentication uses only reviewed static images, without carousel behavior', () => {
+  const shell = readFileSync(new URL('../src/shared/components/AuthShell.tsx', import.meta.url), 'utf8')
+  const paths = [...shell.matchAll(/['"](\/utano-[^'"]+\.webp)['"]/g)].map(match => match[1])
+  assert.deepEqual(paths, ['/utano-team-7d4c6cff.webp', '/utano-consultation-943c5abb.webp'])
+  assert.ok(paths.every(path => publicSlides.some(slide => slide.image === path)))
+  assert.doesNotMatch(shell, /PhotoCarousel|publicSlides|setInterval|setTimeout/)
+  const login = readFileSync(new URL('../src/features/auth/LoginPage.tsx', import.meta.url), 'utf8')
+  const setup = readFileSync(new URL('../src/features/setup/SetupPage.tsx', import.meta.url), 'utf8')
+  assert.match(login, /<AuthShell variant="login">/)
+  assert.match(setup, /<AuthShell variant="setup" wide>/)
+  // The verification-success page remains a plain form shell.
+  assert.match(setup, /<AuthShell>/)
 })
 
 test('root and login are public while dashboard and existing clinical paths remain protected', async () => {

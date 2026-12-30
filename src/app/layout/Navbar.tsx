@@ -24,15 +24,28 @@ export function Navbar({ onMenuClick }: NavbarProps) {
   const [showChangePw, setShowChangePw] = useState(false)
   const [showNotifPrefs, setShowNotifPrefs] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const profileButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: PointerEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false)
       }
     }
-    if (menuOpen) document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        profileButtonRef.current?.focus()
+      }
+    }
+    if (menuOpen) {
+      document.addEventListener('pointerdown', handleClickOutside)
+      document.addEventListener('keydown', handleEscape)
+    }
+    return () => {
+      document.removeEventListener('pointerdown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [menuOpen])
 
   function handleLogout() {
@@ -60,32 +73,36 @@ export function Navbar({ onMenuClick }: NavbarProps) {
           <div className="min-w-0"><p className="hidden sm:block text-xs utano-subtle truncate">{user?.practiceName}</p><p className="font-semibold text-sm truncate">{section}</p></div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           <ThemeToggle />
           <NotificationBell />
 
-          <div className="hidden sm:block text-right">
-            <p className="text-sm font-medium text-gray-800 dark:text-gray-200 leading-tight">{user?.fullName}</p>
-            {user && (
-              <p className="text-xs leading-tight" style={{ color: 'var(--color-primary)' }}>
-                {user.roles.length > 0 ? user.roles.join(', ') : user.role}
-              </p>
-            )}
-          </div>
-
-          <div ref={menuRef} className="relative">
+          <div ref={menuRef} className="relative shrink-0" onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false)
+          }}>
             <button
+              ref={profileButtonRef}
+              type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="User menu"
               aria-expanded={menuOpen}
-              className="h-9 w-9 rounded-full text-white flex items-center justify-center text-sm font-semibold shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900"
-              style={{ background: 'var(--color-primary)' }}
+              aria-controls={menuOpen ? 'utano-profile-menu' : undefined}
+              className="utano-profile-trigger"
             >
-              {initials}
+              <span className="hidden sm:block text-right min-w-0">
+                <span className="block text-sm font-medium leading-tight truncate max-w-[10rem]">{user?.fullName}</span>
+                {user && (
+                  <span className="block text-xs leading-tight truncate max-w-[10rem] utano-profile-role">
+                    {user.roles.length > 0 ? user.roles.join(', ') : user.role}
+                  </span>
+                )}
+              </span>
+              <span className="utano-profile-avatar" aria-hidden="true">{initials}</span>
+              <ChevronDown className={'utano-profile-chevron' + (menuOpen ? ' is-open' : '')} size={16} aria-hidden="true" />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50">
+              <div id="utano-profile-menu" className="utano-profile-popover">
                 <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700">
                   <p className="text-xs font-medium text-gray-900 dark:text-gray-100 truncate">{user?.fullName}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
@@ -112,7 +129,6 @@ export function Navbar({ onMenuClick }: NavbarProps) {
               </div>
             )}
           </div>
-          <ChevronDown className="hidden lg:block text-gray-400 -ml-2" size={14} aria-hidden="true" />
         </div>
       </header>
 
