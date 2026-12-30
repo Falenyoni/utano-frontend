@@ -10,7 +10,7 @@ import { UtanoBrand } from '@/shared/components/UtanoBrand'
 interface NavItem { to: string; label: string; icon: LucideIcon; permission?: string | string[]; feature?: string; end?: boolean }
 const groups: { label: string; items: NavItem[] }[] = [
   { label: 'Workspace', items: [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/appointments', label: 'Appointments', icon: CalendarDays, permission: 'appointments.view' },
     { to: '/waiting-room', label: 'Waiting room', icon: UsersRound, permission: 'appointments.view' },
   ] },

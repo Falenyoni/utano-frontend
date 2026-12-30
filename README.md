@@ -70,7 +70,8 @@ features/example/
 |---|---|---|
 | `/login` | `LoginPage` | Public |
 | `/setup` | `SetupPage` | First-time practice setup |
-| `/` | `DashboardPage` | Stats, today's visits, appointment breakdown |
+| `/` | `HomePage` | Public product homepage |
+| `/dashboard` | `DashboardPage` | Protected workspace, today's visits and appointment breakdown |
 | `/waiting-room` | `WaitingRoomPage` | Live queue of scheduled + in-progress patients |
 | `/patients` | `PatientsPage` | Searchable patient list |
 | `/patients/new` | `NewPatientPage` | Registration form |

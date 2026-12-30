@@ -1,7 +1,8 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { lazy, Suspense } from 'react'
 import { useAuth } from '@/shared/lib/auth/AuthContext'
 import App from '@/App'
+import { HomePage } from '@/features/public/HomePage'
 import { ProtectedRoute } from '@/shared/lib/auth/ProtectedRoute'
 import { SettingsLayout } from '@/features/settings/SettingsLayout'
 import { PermissionGuard } from '@/shared/lib/auth/PermissionGuard'
@@ -127,10 +128,11 @@ function SettingsRedirect() {
   if (hasPermission('settings.medical_aids')) return <Navigate to="medical-aids" replace />
   if (hasPermission('settings.branding')) return <Navigate to="branding" replace />
   if (hasPermission('settings.subscription')) return <Navigate to="subscription" replace />
-  return <Navigate to="/" replace />
+  return <Navigate to="/dashboard" replace />
 }
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
+  { path: '/', element: <HomePage /> },
   {
     path: '/login',
     element: withSuspense(<LoginPage />),
@@ -152,13 +154,12 @@ export const router = createBrowserRouter([
     element: withSuspense(<SetupPage />),
   },
   {
-    path: '/',
     element: <App />,
     children: [
       {
         element: <ProtectedRoute />,
         children: [
-          { index: true, element: withSuspense(<DashboardPage />) },
+          { path: '/dashboard', element: withSuspense(<DashboardPage />) },
           {
             path: 'patients',
             element: withPermission('patients.view', withSuspense(<PatientsPage />)),
@@ -203,4 +204,4 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]

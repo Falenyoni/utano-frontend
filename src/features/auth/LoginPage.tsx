@@ -27,7 +27,7 @@ export function LoginPage() {
     try {
       const response = await loginApi({ email, password })
       login(response)
-      const from = (location.state as { from?: Location })?.from?.pathname ?? '/'
+      const from = (location.state as { from?: Location })?.from?.pathname ?? '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password. Please try again.')
