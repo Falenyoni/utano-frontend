@@ -267,3 +267,86 @@
 .auth-login-submit { min-height: 50px; font-size: .95rem; font-weight: 650; border-radius: 10px; width: 100%; padding: 12px 16px; }
 .auth-login-register { border-top: 1px solid var(--login-border); padding-top: 21px; text-align: center; color: var(--login-muted); font-size: .875rem; line-height: 1.6; }
 .auth-login .auth-footer { color: var(--login-muted); }
+
+/* Clinical capture and record lists. Existing tenant actions and clinical status colours remain unchanged. */
+.utano-field:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  min-height: 42px;
+  border-color: var(--utano-border);
+  border-radius: 9px;
+  color: var(--utano-text);
+  background: var(--utano-surface);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+textarea.utano-field:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height: 76px; resize: vertical; }
+.utano-field:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.utano-field[aria-invalid="true"] { border-color: #dc2626; }
+.dark .utano-field[aria-invalid="true"] { border-color: #f87171; }
+.utano-field:disabled, .utano-field[readonly] {
+  background: var(--utano-bg);
+  cursor: not-allowed;
+}
+.utano-field-label { color: var(--utano-text); font-weight: 600; margin-bottom: 6px; }
+.utano-required { color: #b91c1c; }
+.dark .utano-required { color: #fca5a5; }
+.utano-field-error { margin-top: 6px; line-height: 1.45; }
+.utano-capture-dialog { border-radius: 18px; max-height: min(90dvh, 960px); overflow-y: auto; }
+.utano-dialog-body { padding-top: 26px; }
+.utano-capture-heading { padding-right: 36px; }
+.utano-capture-heading p { margin-top: 7px; }
+.utano-capture-section {
+  border-color: var(--utano-border);
+  border-radius: 14px;
+  background: var(--utano-surface);
+}
+.utano-capture-section > h3 {
+  color: var(--utano-text);
+  font-size: 1rem;
+  font-weight: 650;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--utano-border);
+}
+.utano-capture-form .utano-capture-actions {
+  border-top: 1px solid var(--utano-border);
+  padding-top: 17px;
+}
+.utano-capture-actions > button { min-height: 42px; border-radius: 9px; font-weight: 600; }
+.utano-table-frame {
+  border-color: var(--utano-border);
+  border-radius: 14px;
+  background: var(--utano-surface);
+  box-shadow: 0 3px 15px #142b3a06;
+}
+.utano-record-table { border-collapse: collapse; font-size: .875rem; }
+.utano-record-table thead, .utano-record-table thead tr { background: var(--utano-bg); }
+.utano-record-table thead th {
+  color: var(--utano-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .015em;
+  white-space: nowrap;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--utano-border);
+}
+.utano-record-table tbody tr { border-color: var(--utano-border); }
+.utano-record-table tbody tr:last-child { border-bottom: 0; }
+.utano-record-table tbody tr:hover, .utano-record-table tbody tr:focus-within {
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--utano-surface));
+}
+.utano-record-table tbody td:not([colspan]) { padding-block: 13px; vertical-align: middle; line-height: 1.5; }
+.utano-record-table tbody td.text-right { font-variant-numeric: tabular-nums; }
+.utano-row-action {
+  color: var(--color-primary);
+  border: 1px solid var(--utano-border);
+  background: var(--utano-surface);
+}
+.dark .utano-row-action { color: #99e3d5; }
+.utano-row-action:hover { background: color-mix(in srgb, var(--color-primary) 8%, var(--utano-surface)); }
+@media (max-width: 640px) {
+  .utano-field:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { font-size: 16px; }
+  .utano-capture-section { padding: 16px; }
+  .utano-dialog-body { padding-top: 22px; }
+}
+@media (min-width: 640px) {
+  .utano-capture-actions { justify-content: flex-end; }
+}

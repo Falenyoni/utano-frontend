@@ -264,18 +264,18 @@ export function InventoryPage() {
         )}
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="utano-table-frame bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
+        <table aria-label="Inventory items" className="utano-record-table w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-left">
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">SKU</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Unit</th>
-              <th className="px-4 py-3 font-medium text-right">In Stock</th>
-              <th className="px-4 py-3 font-medium text-right">Selling Price</th>
-              <th className="px-4 py-3 font-medium text-right">Cost Price</th>
-              <th className="px-4 py-3 font-medium">Actions</th>
+              <th scope="col" className="px-4 py-3 font-medium">Name</th>
+              <th scope="col" className="px-4 py-3 font-medium">SKU</th>
+              <th scope="col" className="px-4 py-3 font-medium">Category</th>
+              <th scope="col" className="px-4 py-3 font-medium">Unit</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">In Stock</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Selling Price</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Cost Price</th>
+              <th scope="col" className="px-4 py-3 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>

@@ -65,16 +65,16 @@ export function StockTakesPage() {
       )}
 
       {stockTakes && stockTakes.length > 0 && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="utano-table-frame bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
+          <table aria-label="Stock takes" className="utano-record-table w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-left">
-                <th className="px-4 py-3 font-medium">Started</th>
-                <th className="px-4 py-3 font-medium">Scope</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Started By</th>
-                <th className="px-4 py-3 font-medium text-right">Items</th>
-                <th className="px-4 py-3 font-medium text-right">Net Variance</th>
+                <th scope="col" className="px-4 py-3 font-medium">Started</th>
+                <th scope="col" className="px-4 py-3 font-medium">Scope</th>
+                <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                <th scope="col" className="px-4 py-3 font-medium">Started By</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">Items</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">Net Variance</th>
               </tr>
             </thead>
             <tbody>

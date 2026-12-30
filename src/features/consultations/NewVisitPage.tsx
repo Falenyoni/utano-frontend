@@ -89,10 +89,10 @@ export function NewVisitPage() {
   const lockedClass = 'bg-gray-100 dark:bg-gray-700 cursor-not-allowed'
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="max-w-2xl space-y-6">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Open Visit</h2>
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="utano-capture-section utano-capture-form bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4 sm:p-6 space-y-5">
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         {prefill.appointmentId && (
@@ -181,7 +181,7 @@ export function NewVisitPage() {
           />
         </div>
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+        <div className="utano-capture-actions flex flex-col-reverse sm:flex-row gap-3 pt-2">
           <button
             type="button"
             onClick={() => navigate(-1)}

@@ -48,7 +48,7 @@ const DATE_PRESETS: { label: string; from: () => string; to: () => string }[] = 
 ]
 
 const inputCls =
-  'border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-300'
+  'utano-field border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
 
 function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const createInvoice = useCreateInvoice()
@@ -107,15 +107,16 @@ function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; onCreate
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center">
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl p-6 w-full max-w-md mx-4 space-y-4 border border-gray-200 dark:border-gray-700">
-        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">New Invoice</h3>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">New invoice</h3>
+        <form onSubmit={handleSubmit} className="utano-capture-form space-y-4">
           <div className="relative">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Patient</label>
             <input
               value={search}
               onChange={(e) => { setSearch(e.target.value); setSelectedPatientId(''); setMedicalAidId(''); setMedicalAidName('') }}
               placeholder="Type patient name..."
-              className={inputCls}
+              className={inputCls + " w-full"}
+              aria-label="Search patient"
               autoComplete="off"
             />
             {showDropdown && searchResults.length > 0 && (
@@ -147,7 +148,8 @@ function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; onCreate
                   setMedicalAidId(e.target.value)
                   setMedicalAidName(aid?.name ?? '')
                 }}
-                className={inputCls}
+                className={inputCls + " w-full"}
+                aria-label="Medical aid"
               >
                 <option value="">Cash / No Medical Aid</option>
                 {activeAids.map((a) => (
@@ -161,7 +163,7 @@ function NewInvoiceModal({ onClose, onCreated }: { onClose: () => void; onCreate
             <p className="text-xs text-gray-400">Loading patient details...</p>
           )}
 
-          <div className="flex gap-3 pt-1">
+          <div className="utano-capture-actions flex flex-wrap gap-3 pt-1">
             <button
               type="submit"
               disabled={!selectedPatientId || createInvoice.isPending}
@@ -330,19 +332,19 @@ export function BillingPage() {
       )}
 
       {/* Desktop table */}
-      <div className="hidden sm:block bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="utano-table-frame hidden sm:block bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-x-auto">
+        <table aria-label="Invoices" className="utano-record-table w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-left">
-              <th className="px-4 py-3 font-medium">Invoice #</th>
-              <th className="px-4 py-3 font-medium">Patient</th>
-              <th className="px-4 py-3 font-medium">Doctor</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Date</th>
-              <th className="px-4 py-3 font-medium">Due</th>
-              <th className="px-4 py-3 font-medium text-right">Total</th>
-              <th className="px-4 py-3 font-medium text-right">Paid</th>
-              <th className="px-4 py-3 font-medium text-right">Balance</th>
+              <th scope="col" className="px-4 py-3 font-medium">Invoice #</th>
+              <th scope="col" className="px-4 py-3 font-medium">Patient</th>
+              <th scope="col" className="px-4 py-3 font-medium">Doctor</th>
+              <th scope="col" className="px-4 py-3 font-medium">Status</th>
+              <th scope="col" className="px-4 py-3 font-medium">Date</th>
+              <th scope="col" className="px-4 py-3 font-medium">Due</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Total</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Paid</th>
+              <th scope="col" className="px-4 py-3 font-medium text-right">Balance</th>
             </tr>
           </thead>
           <tbody>

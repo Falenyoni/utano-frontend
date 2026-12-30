@@ -180,7 +180,7 @@ export function ClaimsPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <div className="utano-table-frame bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
         {isLoading && (
           <div className="p-6 text-sm text-gray-500 dark:text-gray-400">Loading...</div>
         )}
@@ -188,17 +188,17 @@ export function ClaimsPage() {
           <div className="p-6 text-sm text-gray-400 dark:text-gray-500">No medical aid invoices found.</div>
         )}
         {invoices.length > 0 && (
-          <table className="w-full text-sm">
+          <table aria-label="Medical aid claims" className="utano-record-table w-full text-sm">
             <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
               <tr>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Invoice</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Patient</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Scheme</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Date</th>
-                <th className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Total</th>
-                <th className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Claim Amt</th>
-                <th className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Claim Status</th>
-                <th className="px-4 py-2" />
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Invoice</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Patient</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Scheme</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Date</th>
+                <th scope="col" className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Total</th>
+                <th scope="col" className="text-right px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Claim Amt</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium text-gray-500 dark:text-gray-400">Claim Status</th>
+                <th scope="col" className="px-4 py-2"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
