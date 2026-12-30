@@ -101,12 +101,12 @@ export function SetupPage() {
   }
 
   return (
-    <AuthShell wide>
-      <form onSubmit={handleSubmit} className="space-y-6">
+    <AuthShell variant="setup" wide>
+      <form onSubmit={handleSubmit} className="auth-setup-form space-y-6">
         <div className="space-y-2">
           <p className="text-sm utano-subtle font-medium">Step {step} of 2</p>
           <div className="flex gap-2" aria-hidden="true"><div className="h-1.5 flex-1 rounded-full utano-primary"/><div className={'h-1.5 flex-1 rounded-full '+(step === 2 ? 'utano-primary' : 'bg-gray-200 dark:bg-gray-700')}/></div>
-          <h1 className="text-3xl font-semibold tracking-tight">{step === 1 ? 'Set up your practice' : 'Create your admin account'}</h1>
+          <h1 className="auth-setup-title">{step === 1 ? 'Set up your practice' : 'Create your admin account'}</h1>
           <p className="text-sm utano-subtle">30 days of full Professional access, no card required.</p>
         </div>
         {error && <div role="alert" className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg px-3 py-2">{error}</div>}
@@ -121,7 +121,7 @@ export function SetupPage() {
         </div>
         <div className="flex gap-3">
           {step === 2 && <button type="button" onClick={() => { setStep(1); setError(null) }} disabled={isSubmitting} className="utano-outline rounded-lg px-5 py-3 text-sm font-medium">Back</button>}
-          <button type="submit" disabled={isSubmitting} className="flex-1 utano-primary rounded-lg py-3 text-sm font-medium">{isSubmitting ? 'Creating practice...' : step === 1 ? 'Continue' : 'Create practice'}</button>
+          <button type="submit" disabled={isSubmitting} className="flex-1 utano-primary auth-setup-submit">{isSubmitting ? 'Creating practice...' : step === 1 ? 'Continue' : 'Create practice'}</button>
         </div>
         <p className="text-sm utano-subtle text-center">Already have an account? <Link to="/login" className="utano-link">Sign in</Link></p>
       </form>
