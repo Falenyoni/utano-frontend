@@ -6,15 +6,17 @@ import { matchRoutes } from 'react-router'
 import { createServer } from 'vite'
 
 test('manual carousel wraps both directions', () => {
-  assert.equal(publicSlides.length, 2)
-  assert.equal(moveSlide(0, -1), 1)
-  assert.equal(moveSlide(1, 1), 0)
+  assert.equal(publicSlides.length, 3)
+  assert.equal(moveSlide(0, -1), 2)
+  assert.equal(moveSlide(2, 1), 0)
+  assert.equal(moveSlide(1, 1), 2)
   assert.equal(moveSlide(0, 1), 1)
   assert.equal(moveSlide(0, 1, 0), 0)
 })
 
 test('legacy carousel asset URLs are retired and only reviewed clinic imagery is included', () => {
   assert.deepEqual(publicSlides.map(slide => slide.image), [
+    '/utano-reception-6607261f.webp',
     '/utano-consultation-943c5abb.webp',
     '/utano-team-7d4c6cff.webp',
   ])
@@ -36,6 +38,13 @@ test('all carousel images are distinct static WebP assets, not animated WebPs', 
       assert.notEqual(chunk, 'ANMF', slide.image + ' must not contain animation frames')
       i += 8 + length + (length % 2)
     }
+  }
+})
+
+test('authentication pages do not reference public carousel assets', () => {
+  for (const file of ['../src/shared/components/AuthShell.tsx', '../src/features/auth/LoginPage.tsx']) {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /<img\b|PhotoCarousel|publicSlides|\.webp/)
   }
 })
 

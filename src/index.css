@@ -217,3 +217,53 @@
   .home-footer-inner { flex-direction: column; align-items: flex-start; }
   .auth-header { padding: 16px 18px; }
 }
+
+/* Quiet product sign-in: one brand, one form, no imagery or motion. */
+.auth-login {
+  --login-bg: #f1f6f3;
+  --login-panel: #fff;
+  --login-text: #162c32;
+  --login-muted: #536b6c;
+  --login-border: #d6e2db;
+  background: var(--login-bg);
+  color: var(--login-text);
+}
+.dark .auth-login {
+  --login-bg: #111f26;
+  --login-panel: #182c32;
+  --login-text: #eef6f2;
+  --login-muted: #b1c7c3;
+  --login-border: #345055;
+}
+.auth-login .auth-header {
+  border-color: var(--login-border);
+  background: var(--login-bg);
+  padding-block: 17px;
+}
+.auth-login .auth-header .auth-home-link { color: var(--login-muted); }
+.auth-login .auth-header .auth-home-link:hover { color: var(--login-text); }
+.auth-login .auth-main { padding-block: clamp(32px, 5vw, 64px); }
+.auth-login .auth-form-wrap {
+  max-width: 452px;
+  padding: clamp(25px, 5vw, 42px);
+  border-color: var(--login-border);
+  border-radius: 22px;
+  background: var(--login-panel);
+  box-shadow: 0 18px 55px #142b3a0f;
+}
+.auth-login-form { display: flex; flex-direction: column; gap: 23px; }
+.auth-login-intro { margin-bottom: 3px; }
+.auth-login-intro h1 { font-size: clamp(1.9rem, 4vw, 2.35rem); letter-spacing: -.045em; font-weight: 650; line-height: 1.18; }
+.auth-login-intro p { color: var(--login-muted); font-size: .94rem; line-height: 1.55; margin-top: 9px; }
+.auth-login-input {
+  display: block; width: 100%; min-height: 50px; border: 1px solid var(--login-border);
+  border-radius: 10px; padding: 12px 14px; font-size: 16px; color: var(--login-text);
+  background: var(--login-panel);
+}
+.auth-login-input::placeholder { color: var(--login-muted); opacity: .83; }
+.auth-login-input:focus { outline: 2px solid #0f766e; outline-offset: 1px; border-color: #0f766e; }
+.dark .auth-login-input:focus { outline-color: #99e3d5; border-color: #99e3d5; }
+.auth-login-password { padding-right: 48px; }
+.auth-login-submit { min-height: 50px; font-size: .95rem; font-weight: 650; border-radius: 10px; width: 100%; padding: 12px 16px; }
+.auth-login-register { border-top: 1px solid var(--login-border); padding-top: 21px; text-align: center; color: var(--login-muted); font-size: .875rem; line-height: 1.6; }
+.auth-login .auth-footer { color: var(--login-muted); }
