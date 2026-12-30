@@ -135,7 +135,7 @@
 .home-trial-note svg { color: var(--home-accent); flex-shrink: 0; }
 .home-carousel { border: 1px solid var(--home-rule); border-radius: 22px; background: var(--home-panel); overflow: hidden; box-shadow: 0 22px 60px #182c3210; }
 .home-carousel-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #dbe6df; }
-.home-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.home-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; animation: none; transition: none; }
 .home-slide.active { visibility: visible; }
 .home-carousel-caption { min-height: 126px; padding: 20px 22px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; }
 .home-carousel-caption h2 { font-size: 1.12rem; letter-spacing: -.02em; font-weight: 650; }
